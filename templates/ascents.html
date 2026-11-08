@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascents | SJSU Climbing Club</title>
+    <meta name="description" content="Routes on the SRAC wall: grades, routesetters, and logged ascents.">
+    <link rel="preload" href="../static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../static/css/styles.css">
+    <link rel="icon" href="../static/images/sjsu_climbing_club_icon.png" type="image/png">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="ascents.html">Ascents</a>
+            <a href="#">Log In</a>
+        </nav>
+        <a class="brand" href="index.html">
+            <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="28" height="28">
+            SJSU Climbing Club
+        </a>
+    </header>
+
+    <main>
+        <section class="wall">
+            <div class="heading-row">
+                <h1>SRAC Wall</h1>
+                <button class="button" type="button">New Climb</button>
+            </div>
+            <div class="climb-view">
+                <img class="wall-map" src="../static/images/srac_wall_map.png" alt="Map of routes on the SRAC wall" width="637" height="373">
+
+                <div>
+                    <table class="info-table">
+                        <tr>
+                            <th colspan="2">Crimson Crack</th>
+                        </tr>
+                        <tr>
+                            <td>Routesetter</td>
+                            <td>John Doe</td>
+                        </tr>
+                        <tr>
+                            <td>Set On</td>
+                            <td><time datetime="2026-10-20">October 20, 2026</time></td>
+                        </tr>
+                        <tr>
+                            <td>Actual Grade</td>
+                            <td>V7</td>
+                        </tr>
+                        <tr>
+                            <td>Community Grade</td>
+                            <td>V8</td>
+                        </tr>
+                        <tr>
+                            <td>Ascents</td>
+                            <td>24</td>
+                        </tr>
+                        <tr>
+                            <td>Notes</td>
+                            <td>Features off, match start.</td>
+                        </tr>
+                    </table>
+                    <button class="button" type="button" commandfor="edit-climb-dialog" command="show-modal">Edit Climb</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="wall">
+            <div class="heading-row">
+                <h2>Recent Ascents</h2>
+                <button class="button" type="button">Log Ascent</button>
+            </div>
+            <table class="info-table">
+                <tr>
+                    <th>Climber</th>
+                    <th>Climb</th>
+                    <th>Grade</th>
+                    <th>Date</th>
+                </tr>
+                <tr>
+                    <td>Jane Doe</td>
+                    <td>Crimson Crack</td>
+                    <td>V8</td>
+                    <td><time datetime="2026-11-06">11/06/26</time></td>
+                </tr>
+                <tr>
+                    <td>Sam Doe</td>
+                    <td>Blue Slab</td>
+                    <td>V3</td>
+                    <td><time datetime="2026-11-05">11/05/26</time></td>
+                </tr>
+                <tr>
+                    <td>Riley Doe</td>
+                    <td>Crimson Crack</td>
+                    <td>V7</td>
+                    <td><time datetime="2026-11-03">11/03/26</time></td>
+                </tr>
+                <tr>
+                    <td>Taylor Doe</td>
+                    <td>Purple Overhang</td>
+                    <td>V5</td>
+                    <td><time datetime="2026-11-01">11/01/26</time></td>
+                </tr>
+            </table>
+        </section>
+    </main>
+
+    <dialog id="edit-climb-dialog" class="edit-climb" aria-labelledby="edit-climb-title">
+        <form method="dialog">
+            <div class="heading-row">
+                <h2 id="edit-climb-title">Edit Climb</h2>
+                <button class="close-button" type="button" commandfor="edit-climb-dialog" command="close" aria-label="Close">&times;</button>
+            </div>
+            <label>
+                Climb Name
+                <input type="text" name="climb_name" value="Crimson Crack">
+            </label>
+            <label>
+                Routesetter Name
+                <select name="routesetter_name">
+                    <option selected>John Doe</option>
+                    <option>Jane Doe</option>
+                    <option>Alex Doe</option>
+                </select>
+            </label>
+            <label>
+                Actual Grade
+                <select name="actual_grade">
+                    <option>V0</option>
+                    <option>V1</option>
+                    <option>V2</option>
+                    <option>V3</option>
+                    <option>V4</option>
+                    <option>V5</option>
+                    <option>V6</option>
+                    <option selected>V7</option>
+                    <option>V8</option>
+                    <option>V9</option>
+                    <option>V10</option>
+                </select>
+            </label>
+            <label>
+                Notes
+                <textarea name="notes" rows="4">Features off, match start.</textarea>
+            </label>
+            <div class="button-row">
+                <button class="button" value="save">Save Changes</button>
+                <button class="button danger" value="archive">Archive Climb</button>
+                <button class="button danger" value="delete">Delete Climb</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="site-footer">
+        <div class="university">
+            <a href="https://www.sjsu.edu/"><strong>SJSU</strong> San José State University</a>
+            <address>One Washington Square<br>San José, CA 95192</address>
+        </div>
+        <a class="brand" href="index.html">
+            <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="24" height="24">
+            SJSU Climbing Club
+        </a>
+        <nav>
+            <a href="https://forms.gle/iHCjSw2qTzLk23z66">Join the Club!</a>
+            <a href="https://www.instagram.com/sjsuclimbs">Instagram</a>
+            <a href="https://discord.gg/u7mbn9Cm">Discord</a>
+        </nav>
+    </footer>
+</body>
+
+</html>
