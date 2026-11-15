@@ -1,4 +1,9 @@
-const HOME_URL = "index.html";
+const HOME_URL = "/templates/index.html";
+
+function isClerkLandingPage() {
+    const path = window.location.pathname;
+    return path === "/" || path === "/index.html";
+}
 
 function publishableKey() {
     const key = window.CLERK_PUBLISHABLE_KEY;
@@ -73,6 +78,10 @@ async function startAuth() {
     const key = publishableKey();
     const host = key && frontendApiHost(key);
     if (!host) {
+        if (isClerkLandingPage()) {
+            window.location.replace(HOME_URL);
+            return;
+        }
         showSetupMessage();
         return;
     }
@@ -84,6 +93,10 @@ async function startAuth() {
     });
 
     if (!window.Clerk || !window.__internal_ClerkUICtor) {
+        if (isClerkLandingPage()) {
+            window.location.replace(HOME_URL);
+            return;
+        }
         showSetupMessage();
         return;
     }
@@ -91,6 +104,11 @@ async function startAuth() {
     await window.Clerk.load({
         ui: { ClerkUI: window.__internal_ClerkUICtor },
     });
+
+    if (isClerkLandingPage()) {
+        window.location.replace(HOME_URL);
+        return;
+    }
 
     syncAccountLink();
     window.Clerk.addListener(syncAccountLink);
@@ -108,7 +126,9 @@ async function startAuth() {
     window.Clerk.mountSignIn(signInRoot, {
         routing: "hash",
         withSignUp: true,
+        forceRedirectUrl: HOME_URL,
         fallbackRedirectUrl: HOME_URL,
+        signUpForceRedirectUrl: HOME_URL,
         signUpFallbackRedirectUrl: HOME_URL,
         appearance: {
             variables: {
@@ -122,6 +142,10 @@ async function startAuth() {
 document.addEventListener("DOMContentLoaded", () => {
     startAuth().catch((error) => {
         console.error(error);
+        if (isClerkLandingPage()) {
+            window.location.replace(HOME_URL);
+            return;
+        }
         showSetupMessage();
     });
 });
