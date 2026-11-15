@@ -1,0 +1,3 @@
+// Publishable keys are safe to ship in the browser. Paste the key from
+// Clerk Dashboard → API keys. It looks like pk_test_...
+window.CLERK_PUBLISHABLE_KEY = "pk_test_dW5pZmllZC1iYXQtNzAyOC5jbGVyay5hY2NvdW50cy5kZXYk";
