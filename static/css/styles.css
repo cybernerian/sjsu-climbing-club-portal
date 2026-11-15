@@ -89,7 +89,13 @@ section {
 .site-header nav,
 .site-footer nav {
     display: flex;
+    align-items: center;
     gap: 1.5rem;
+}
+
+#user-button:not([hidden]) {
+    display: flex;
+    align-items: center;
 }
 
 .site-header .brand {
@@ -527,4 +533,39 @@ dialog::backdrop {
         text-align: center;
         padding: 2rem 3rem;
     }
+}
+
+.auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.auth h1 {
+    color: var(--light-green);
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+.auth > p {
+    max-width: 36rem;
+    margin-top: 0;
+}
+
+#sign-in {
+    width: min(100%, 25rem);
+    text-align: initial;
+}
+
+.auth-setup {
+    max-width: 40rem;
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--brown);
+    text-align: left;
+}
+
+.auth-setup code {
+    color: var(--light-green);
 }
