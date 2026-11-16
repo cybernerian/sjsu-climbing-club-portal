@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from db import get_connection
 from flask import Flask, abort, jsonify, render_template, send_from_directory
 
 ROOT = Path(__file__).resolve().parent
@@ -42,7 +42,6 @@ def templates(filename):
 @app.get("/static/<path:filename>")
 def static_files(filename):
     return send_from_directory(ROOT / "static", filename)
-
 
 if __name__ == "__main__":
     app.run(port=8000)
