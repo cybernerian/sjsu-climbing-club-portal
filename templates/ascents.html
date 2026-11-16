@@ -21,36 +21,39 @@
                 <button class="button" type="button">New Climb</button>
             </div>
             <div class="climb-view">
-                <img class="wall-map" src="../static/images/srac_wall_map.png" alt="Map of routes on the SRAC wall" width="637" height="373">
+                <div class="wall-map">
+                    <img src="../static/images/sjsu_srac_wall_map.png" alt="Map of the SRAC wall" width="1011" height="588">
+                    <div id="climb-markers" class="climb-markers"></div>
+                </div>
 
                 <div>
                     <table class="info-table">
                         <tr>
-                            <th colspan="2">Crimson Crack</th>
+                            <th id="climb-name" colspan="2">Crimson Crack</th>
                         </tr>
                         <tr>
                             <td>Routesetter</td>
-                            <td>John Doe</td>
+                            <td id="climb-routesetter">John Doe</td>
                         </tr>
                         <tr>
                             <td>Set On</td>
-                            <td><time datetime="2026-10-20">October 20, 2026</time></td>
+                            <td><time id="climb-set-on" datetime="2026-10-20">October 20, 2026</time></td>
                         </tr>
                         <tr>
                             <td>Actual Grade</td>
-                            <td>V7</td>
+                            <td id="climb-actual-grade">V7</td>
                         </tr>
                         <tr>
                             <td>Community Grade</td>
-                            <td>V8</td>
+                            <td id="climb-community-grade">V8</td>
                         </tr>
                         <tr>
                             <td>Ascents</td>
-                            <td>24</td>
+                            <td id="climb-ascents">24</td>
                         </tr>
                         <tr>
                             <td>Notes</td>
-                            <td>Features off, match start.</td>
+                            <td id="climb-notes">Features off, match start.</td>
                         </tr>
                     </table>
                     <button class="button" type="button" commandfor="edit-climb-dialog" command="show-modal">Edit Climb</button>
@@ -159,6 +162,7 @@
             <a href="https://discord.gg/u7mbn9Cm">Discord</a>
         </nav>
     </footer>
+    <script src="../static/js/wall-map.js"></script>
     <script src="../static/js/clerk-config.js"></script>
     <script src="../static/js/auth.js"></script>
 </body>
