@@ -75,11 +75,10 @@ section {
     padding: 1rem max(1.5rem, (100% - var(--content-width)) / 2);
 }
 
-/* Header layout adapted from bcionescu.com (MIT License, Copyright (c) 2025 Cristian Ionescu). */
 .site-header {
-    position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 1.5rem;
     padding-left: 1.5rem;
@@ -93,16 +92,17 @@ section {
     gap: 1.5rem;
 }
 
+.site-header nav {
+    margin-left: auto;
+}
+
 #user-button:not([hidden]) {
     display: flex;
     align-items: center;
 }
 
 .site-header .brand {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    position: static;
 }
 
 .site-header nav a:hover,
@@ -465,12 +465,6 @@ dialog::backdrop {
 }
 
 @media (max-width: 768px) {
-    .site-header .brand {
-        position: static;
-        transform: none;
-        margin-left: auto;
-    }
-
     /* Transpose people tables so each person is one row: cells are placed into
        role/name/picture columns, and dense flow fills each column top-down. */
     .people tbody {

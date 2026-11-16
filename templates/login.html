@@ -13,16 +13,17 @@
 
 <body>
     <header class="site-header">
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="ascents.html">Ascents</a>
-            <a href="login.html" id="account-link">Log In</a>
-            <div id="user-button" hidden></div>
-        </nav>
         <a class="brand" href="index.html">
             <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="28" height="28">
             SJSU Climbing Club
         </a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="ascents.html">Ascents</a>
+            <a href="manage.html" id="manage-club" hidden>Manage Club</a>
+            <a href="login.html" id="account-link">Log In</a>
+            <div id="user-button" hidden></div>
+        </nav>
     </header>
 
     <main>
@@ -34,7 +35,7 @@
                     <li>Create an application at <a href="https://dashboard.clerk.com">dashboard.clerk.com</a>.</li>
                     <li>Open API keys and paste the publishable key into <code>static/js/clerk-config.js</code>.</li>
                     <li>Under SSO connections, add Google and turn on “Enable for sign-up and sign-in”. A development instance can use Clerk’s shared Google credentials.</li>
-                    <li>Serve this folder over http (Clerk will not run from a <code>file://</code> page). From the project root: <code>python -m http.server 8000</code>, then open <code>http://localhost:8000/templates/login.html</code>.</li>
+                    <li>Serve this folder over http (Clerk will not run from a <code>file://</code> page). From the project root: <code>python app.py</code>, then open <code>http://localhost:8000/templates/login.html</code>.</li>
                 </ol>
             </div>
         </section>

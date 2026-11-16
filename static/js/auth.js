@@ -52,9 +52,23 @@ function showSetupMessage() {
     }
 }
 
-function syncAccountLink() {
+async function userIsOfficer() {
+    try {
+        const response = await fetch("/api/officer");
+        if (!response.ok) {
+            return false;
+        }
+        const body = await response.json();
+        return body.isOfficer === true;
+    } catch {
+        return false;
+    }
+}
+
+async function syncAccountLink() {
     const accountLink = document.getElementById("account-link");
     const userButton = document.getElementById("user-button");
+    const manageLink = document.getElementById("manage-club");
     if (!accountLink || !userButton || !window.Clerk) {
         return;
     }
@@ -68,9 +82,15 @@ function syncAccountLink() {
             });
             userButton.dataset.mounted = "true";
         }
+        if (manageLink) {
+            manageLink.hidden = !(await userIsOfficer());
+        }
     } else {
         accountLink.hidden = false;
         userButton.hidden = true;
+        if (manageLink) {
+            manageLink.hidden = true;
+        }
     }
 }
 
