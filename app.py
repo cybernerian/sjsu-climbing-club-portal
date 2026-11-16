@@ -1,9 +1,16 @@
 from pathlib import Path
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, abort, jsonify, render_template, send_from_directory
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=None)
+
+PAGES = {
+    "index.html",
+    "ascents.html",
+    "login.html",
+    "club-management.html",
+}
 
 
 def is_officer(user_id=None):
@@ -27,7 +34,9 @@ def root_index():
 
 @app.get("/templates/<path:filename>")
 def templates(filename):
-    return send_from_directory(ROOT / "templates", filename)
+    if filename not in PAGES:
+        abort(404)
+    return render_template(filename)
 
 
 @app.get("/static/<path:filename>")

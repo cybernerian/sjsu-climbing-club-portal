@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Club | SJSU Climbing Club</title>
+    <title>Club Management | SJSU Climbing Club</title>
     <meta name="description" content="Officer tools for the SJSU Climbing Club.">
     <link rel="preload" href="../static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../static/css/styles.css">
@@ -12,23 +12,11 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <a class="brand" href="index.html">
-            <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="28" height="28">
-            SJSU Climbing Club
-        </a>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="ascents.html">Ascents</a>
-            <a href="manage.html" id="manage-club" hidden>Manage Club</a>
-            <a href="login.html" id="account-link">Log In</a>
-            <div id="user-button" hidden></div>
-        </nav>
-    </header>
+    {% include "header.html" %}
 
     <main>
         <section>
-            <h1>Manage Club</h1>
+            <h1>Club Management</h1>
         </section>
     </main>
 
