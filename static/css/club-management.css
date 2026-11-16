@@ -1,0 +1,5 @@
+main h1 {
+    color: var(--light-green);
+    font-size: 2.2rem;
+    font-weight: 800;
+}

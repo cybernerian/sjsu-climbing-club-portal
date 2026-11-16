@@ -1,0 +1,239 @@
+.hero,
+.ascent {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+.hero h1 {
+    color: var(--light-green);
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+.ascent h2 {
+    color: var(--light-green);
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.hero img,
+.ascent > a img {
+    width: 100%;
+    object-fit: cover;
+}
+
+.ascent > a img {
+    aspect-ratio: 1;
+}
+
+.events {
+    position: relative;
+    padding-left: 0;
+    padding-right: 0;
+    overflow: hidden;
+    color: var(--white);
+}
+
+.events input {
+    position: absolute;
+    opacity: 0;
+}
+
+.event-track {
+    --slide-index: 0;
+    display: flex;
+    gap: 2rem;
+    transform: translateX(calc(15% - var(--slide-index) * (70% + 2rem)));
+    transition: transform 0.4s ease;
+}
+
+.event-slide {
+    position: relative;
+    flex: 0 0 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2.5rem 4rem;
+    border: 2px solid var(--dark-green);
+    background: var(--moss);
+}
+
+.event-slide img {
+    width: 260px;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.events h2 {
+    width: 70%;
+    margin: 0 auto 1.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--dark-green);
+    font-size: 1.3rem;
+}
+
+.event-slide .info-table {
+    font-size: 1.1rem;
+}
+
+.event-arrow {
+    position: absolute;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: solid var(--white);
+    border-width: 0 0 3px 3px;
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.event-arrow.previous {
+    left: 1.5rem;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.event-arrow.next {
+    right: 1.5rem;
+    transform: translateY(-50%) rotate(-135deg);
+}
+
+.event-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.event-dots label {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--moss);
+    cursor: pointer;
+}
+
+/* One rule set per slide; add another when a slide is added. */
+#event-1:checked ~ .event-track { --slide-index: 0; }
+#event-2:checked ~ .event-track { --slide-index: 1; }
+#event-3:checked ~ .event-track { --slide-index: 2; }
+
+#event-1:checked ~ .event-track > :nth-child(1) .event-arrow,
+#event-2:checked ~ .event-track > :nth-child(2) .event-arrow,
+#event-3:checked ~ .event-track > :nth-child(3) .event-arrow {
+    visibility: visible;
+}
+
+#event-1:checked ~ .event-dots > :nth-child(1),
+#event-2:checked ~ .event-dots > :nth-child(2),
+#event-3:checked ~ .event-dots > :nth-child(3) {
+    background: var(--light-green);
+}
+
+.events input:focus-visible ~ .event-dots {
+    outline: 2px solid var(--light-green);
+    outline-offset: 4px;
+}
+
+.preview-link {
+    cursor: zoom-in;
+}
+
+.preview-link img {
+    border: 2px solid var(--dark-green);
+}
+
+.image-preview {
+    padding: 0;
+    cursor: zoom-out;
+}
+
+.image-preview img {
+    max-width: 90vw;
+    max-height: 90vh;
+}
+
+.people th,
+.people td {
+    text-align: center;
+}
+
+.people img {
+    margin: 0 auto;
+    border-radius: 50%;
+}
+
+.officers .people {
+    margin: 0 auto;
+}
+
+.officers {
+    background: var(--moss);
+    color: var(--white);
+    text-align: center;
+}
+
+.officers h2 {
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    /* Transpose people tables so each person is one row: cells are placed into
+       role/name/picture columns, and dense flow fills each column top-down. */
+    .people tbody {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-auto-flow: row dense;
+        gap: 2px;
+        padding: 2px;
+    }
+
+    .people tr {
+        display: contents;
+    }
+
+    .people th {
+        grid-column: 1;
+    }
+
+    .people th[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    .people td {
+        grid-column: 2;
+    }
+
+    .people td:has(img) {
+        grid-column: 3;
+    }
+
+    .people th,
+    .people td {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hero,
+    .ascent {
+        grid-template-columns: 1fr;
+    }
+
+    .event-track {
+        transform: translateX(calc(5% - var(--slide-index) * (90% + 2rem)));
+    }
+
+    .events h2 {
+        width: 90%;
+    }
+
+    .event-slide {
+        flex-basis: 90%;
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem 3rem;
+    }
+}
