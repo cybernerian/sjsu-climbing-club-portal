@@ -1,6 +1,10 @@
 from pathlib import Path
 from db import get_connection
 from flask import Flask, abort, jsonify, render_template, send_from_directory
+from database.members import *
+from database.events import *
+from database.officers import *
+from database.routesetters import *
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=None)
