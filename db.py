@@ -1,6 +1,7 @@
 import os
 import mysql.connector
 from dotenv import load_dotenv
+from mysql.connector.constants import ClientFlag
 
 load_dotenv()
 
@@ -9,5 +10,8 @@ def get_connection():
         host=os.getenv("DB_HOST"),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
+        database=os.getenv("DB_NAME"),
+        # UPDATE reports matched rows, not changed rows, so saving unchanged
+        # values isn't mistaken for a missing row.
+        client_flags=[ClientFlag.FOUND_ROWS]
     )

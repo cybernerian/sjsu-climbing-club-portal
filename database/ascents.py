@@ -88,6 +88,7 @@ def update_ascent(
         ))
 
         connection.commit()
+        return cursor.rowcount
 
     except Exception:
         connection.rollback()
@@ -111,6 +112,7 @@ def delete_ascent(member_id, climb_id):
         ))
 
         connection.commit()
+        return cursor.rowcount
 
     except Exception:
         connection.rollback()

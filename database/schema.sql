@@ -3,7 +3,7 @@ USE climbing_club;
 
 CREATE TABLE IF NOT EXISTS Members (
     member_id INT AUTO_INCREMENT PRIMARY KEY,
-    sjsu_id INT UNIQUE NOT NULL,
+    sjsu_id CHAR(9) UNIQUE NOT NULL,
     discord_name VARCHAR(50) UNIQUE,
     school_year ENUM('Freshman', 'Sophomore', 'Junior', 'Senior', 'Graduate', 'Other') NOT NULL,
     first_name VARCHAR(50) NOT NULL,

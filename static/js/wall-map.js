@@ -1,78 +1,284 @@
-// Stand-in for climbs that will be stored in the database. Each record is a
-// marker someone placed on the wall map.
-const climbs = [
-    { id: "left-arete", name: "Left Arete", color: "#f2d230", x: 14.4, y: 43.8, routesetter: "Jane Doe", setOn: "2026-09-04", setOnLabel: "September 4, 2026", actualGrade: "V2", communityGrade: "V2", ascents: 18, notes: "High step to start." },
-    { id: "blue-rail", name: "Blue Rail", color: "#3b6fe0", x: 18.4, y: 37.0, routesetter: "John Doe", setOn: "2026-09-11", setOnLabel: "September 11, 2026", actualGrade: "V3", communityGrade: "V4", ascents: 15, notes: "Stay low through the rail." },
-    { id: "pink-pocket", name: "Pink Pocket", color: "#e86ab0", x: 21.0, y: 36.0, routesetter: "Alex Doe", setOn: "2026-09-18", setOnLabel: "September 18, 2026", actualGrade: "V4", communityGrade: "V4", ascents: 9, notes: "Pocket is sharper than it looks." },
-    { id: "white-start", name: "White Start", color: "#f7f7f7", x: 24.0, y: 36.0, routesetter: "Jane Doe", setOn: "2026-09-18", setOnLabel: "September 18, 2026", actualGrade: "V1", communityGrade: "V1", ascents: 31, notes: "Good first climb on this wall." },
-    { id: "green-rail", name: "Green Rail", color: "#3cbe55", x: 27.6, y: 36.0, routesetter: "John Doe", setOn: "2026-09-25", setOnLabel: "September 25, 2026", actualGrade: "V5", communityGrade: "V5", ascents: 7, notes: "Match the start holds." },
-    { id: "purple-pinch", name: "Purple Pinch", color: "#7a3ec8", x: 31.2, y: 36.0, routesetter: "Alex Doe", setOn: "2026-10-02", setOnLabel: "October 2, 2026", actualGrade: "V6", communityGrade: "V6", ascents: 6, notes: "Pinch and rock over." },
-    { id: "crimson-crack", name: "Crimson Crack", color: "#e23b3b", x: 38.6, y: 34.9, routesetter: "John Doe", setOn: "2026-10-20", setOnLabel: "October 20, 2026", actualGrade: "V7", communityGrade: "V8", ascents: 24, notes: "Features off, match start." },
-    { id: "white-horn", name: "White Horn", color: "#f7f7f7", x: 43.6, y: 37.0, routesetter: "Jane Doe", setOn: "2026-10-09", setOnLabel: "October 9, 2026", actualGrade: "V3", communityGrade: "V3", ascents: 12, notes: "Use the horn, then move right." },
-    { id: "blue-edge", name: "Blue Edge", color: "#3b6fe0", x: 46.0, y: 38.6, routesetter: "Alex Doe", setOn: "2026-10-09", setOnLabel: "October 9, 2026", actualGrade: "V4", communityGrade: "V5", ascents: 8, notes: "Edge is slopey at the lip." },
-    { id: "black-jug", name: "Black Jug", color: "#161616", x: 48.2, y: 40.6, routesetter: "John Doe", setOn: "2026-10-16", setOnLabel: "October 16, 2026", actualGrade: "V2", communityGrade: "V2", ascents: 20, notes: "Big jug just over the lip." },
-    { id: "red-undercling", name: "Red Undercling", color: "#e23b3b", x: 20.3, y: 59.3, routesetter: "Jane Doe", setOn: "2026-10-16", setOnLabel: "October 16, 2026", actualGrade: "V5", communityGrade: "V6", ascents: 5, notes: "Undercling, then a long move up." },
-    { id: "purple-slab", name: "Purple Slab", color: "#7a3ec8", x: 26.0, y: 61.5, routesetter: "Alex Doe", setOn: "2026-10-23", setOnLabel: "October 23, 2026", actualGrade: "V1", communityGrade: "V2", ascents: 22, notes: "Trust the feet." },
-    { id: "green-match", name: "Green Match", color: "#3cbe55", x: 35.3, y: 62.4, routesetter: "John Doe", setOn: "2026-10-23", setOnLabel: "October 23, 2026", actualGrade: "V6", communityGrade: "V6", ascents: 4, notes: "Match in the middle." },
-    { id: "white-dish", name: "White Dish", color: "#f7f7f7", x: 41.6, y: 62.5, routesetter: "Jane Doe", setOn: "2026-10-30", setOnLabel: "October 30, 2026", actualGrade: "V3", communityGrade: "V3", ascents: 14, notes: "Dish is the crux." },
-    { id: "blue-slab", name: "Blue Slab", color: "#3b6fe0", x: 45.5, y: 60.8, routesetter: "Alex Doe", setOn: "2026-10-30", setOnLabel: "October 30, 2026", actualGrade: "V3", communityGrade: "V3", ascents: 19, notes: "Smear up the right side." },
-    { id: "yellow-lip", name: "Yellow Lip", color: "#f2d230", x: 48.3, y: 57.7, routesetter: "John Doe", setOn: "2026-11-02", setOnLabel: "November 2, 2026", actualGrade: "V8", communityGrade: "V8", ascents: 2, notes: "Turn the lip without the arete." },
-    { id: "blue-traverse", name: "Blue Traverse", color: "#3b6fe0", x: 9.5, y: 68.9, routesetter: "Jane Doe", setOn: "2026-09-08", setOnLabel: "September 8, 2026", actualGrade: "V0", communityGrade: "V1", ascents: 40, notes: "Start of the traverse." },
-    { id: "red-rail", name: "Red Rail", color: "#e23b3b", x: 16.5, y: 73.6, routesetter: "John Doe", setOn: "2026-09-08", setOnLabel: "September 8, 2026", actualGrade: "V2", communityGrade: "V2", ascents: 27, notes: "Hands stay on the rail." },
-    { id: "white-foot", name: "White Foot", color: "#f7f7f7", x: 25.0, y: 75.3, routesetter: "Alex Doe", setOn: "2026-09-15", setOnLabel: "September 15, 2026", actualGrade: "V1", communityGrade: "V1", ascents: 33, notes: "Small foothold, easy hands." },
-    { id: "purple-overhang", name: "Purple Overhang", color: "#7a3ec8", x: 35.3, y: 74.7, routesetter: "Jane Doe", setOn: "2026-09-22", setOnLabel: "September 22, 2026", actualGrade: "V5", communityGrade: "V5", ascents: 11, notes: "Steep for two moves." },
-    { id: "green-ramp", name: "Green Ramp", color: "#3cbe55", x: 48.0, y: 71.6, routesetter: "John Doe", setOn: "2026-09-29", setOnLabel: "September 29, 2026", actualGrade: "V4", communityGrade: "V4", ascents: 16, notes: "Follow the ramp right." },
-    { id: "pink-crimp", name: "Pink Crimp", color: "#e86ab0", x: 59.2, y: 70.5, routesetter: "Alex Doe", setOn: "2026-10-06", setOnLabel: "October 6, 2026", actualGrade: "V6", communityGrade: "V7", ascents: 5, notes: "Crimp just before the notch." },
-    { id: "black-notch", name: "Black Notch", color: "#161616", x: 65.2, y: 73.8, routesetter: "John Doe", setOn: "2026-10-06", setOnLabel: "October 6, 2026", actualGrade: "V3", communityGrade: "V4", ascents: 13, notes: "Sit in the notch, then stand." },
-    { id: "white-jug", name: "White Jug", color: "#f7f7f7", x: 71.1, y: 74.4, routesetter: "Jane Doe", setOn: "2026-10-13", setOnLabel: "October 13, 2026", actualGrade: "V1", communityGrade: "V0", ascents: 29, notes: "Rest jug." },
-    { id: "blue-finish", name: "Blue Finish", color: "#3b6fe0", x: 80.4, y: 74.8, routesetter: "Alex Doe", setOn: "2026-10-13", setOnLabel: "October 13, 2026", actualGrade: "V4", communityGrade: "V4", ascents: 10, notes: "Last hard move on the traverse." },
-    { id: "black-point", name: "Black Point", color: "#161616", x: 87.4, y: 76.8, routesetter: "John Doe", setOn: "2026-10-27", setOnLabel: "October 27, 2026", actualGrade: "V2", communityGrade: "V2", ascents: 17, notes: "Downclimb starts here." },
-    { id: "yellow-exit", name: "Yellow Exit", color: "#f2d230", x: 92.8, y: 76.1, routesetter: "Jane Doe", setOn: "2026-10-27", setOnLabel: "October 27, 2026", actualGrade: "V0", communityGrade: "V0", ascents: 36, notes: "Easy exit on the right." },
-];
-
+const wallMap = document.getElementById("wall-map");
 const markersRoot = document.getElementById("climb-markers");
+const newClimbButton = document.getElementById("new-climb-button");
+const placementHint = document.getElementById("placement-hint");
+const climbStatus = document.getElementById("climb-status");
+const climbDetails = document.getElementById("climb-details");
+const climbDialog = document.getElementById("climb-dialog");
+const climbForm = climbDialog.querySelector("form");
+const climbFormError = document.getElementById("climb-form-error");
+const pastClimbsSection = document.getElementById("past-climbs");
+const pastClimbRows = document.getElementById("past-climb-rows");
+const pastClimbsError = document.getElementById("past-climbs-error");
+
+const LONG_DATE = { month: "long", day: "numeric", year: "numeric" };
+const SHORT_DATE = { month: "2-digit", day: "2-digit", year: "2-digit" };
+
+// The en-CA locale formats dates as YYYY-MM-DD in local time, the format the API uses.
+const today = new Date().toLocaleDateString("en-CA");
+
+let climbsOnWall = [];
+let selectedClimbId = null;
+// The climb open in the dialog, or null when the dialog is adding a new climb.
+let climbBeingEdited = null;
+// Where a new climb goes, as percentages of the wall map's width and height.
+let newClimbPosition = null;
+let isPlacingClimb = false;
+
+async function requestJson(url, options) {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        // Unhandled server errors come back as an HTML page, not JSON.
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.error ?? `Request failed with status ${response.status}.`);
+    }
+    return response.status === 204 ? null : response.json();
+}
+
+// Archiving sets end_date to today, so a climb leaves the wall the day it is archived.
+function isOnWall(climb) {
+    return climb.end_date === null || climb.end_date > today;
+}
+
+function formatDate(isoDate, dateStyle) {
+    return isoDate ? new Date(`${isoDate}T00:00`).toLocaleDateString("en-US", dateStyle) : "";
+}
 
 function showClimb(climb) {
+    selectedClimbId = climb.climb_id;
     document.getElementById("climb-name").textContent = climb.name;
-    document.getElementById("climb-routesetter").textContent = climb.routesetter;
+    document.getElementById("climb-routesetter").textContent = climb.routesetter_names;
     const setOn = document.getElementById("climb-set-on");
-    setOn.dateTime = climb.setOn;
-    setOn.textContent = climb.setOnLabel;
-    document.getElementById("climb-actual-grade").textContent = climb.actualGrade;
-    document.getElementById("climb-community-grade").textContent = climb.communityGrade;
-    document.getElementById("climb-ascents").textContent = String(climb.ascents);
-    document.getElementById("climb-notes").textContent = climb.notes;
-
-    const editForm = document.querySelector("#edit-climb-dialog form");
-    if (editForm) {
-        editForm.elements.climb_name.value = climb.name;
-        editForm.elements.routesetter_name.value = climb.routesetter;
-        editForm.elements.actual_grade.value = climb.actualGrade;
-        editForm.elements.notes.value = climb.notes;
-    }
+    setOn.dateTime = climb.begin_date ?? "";
+    setOn.textContent = formatDate(climb.begin_date, LONG_DATE);
+    document.getElementById("climb-actual-grade").textContent = climb.grade;
+    document.getElementById("climb-community-grade").textContent = climb.community_grade ?? "No ascents yet";
+    document.getElementById("climb-ascents").textContent = String(climb.ascent_count);
 
     markersRoot.querySelectorAll(".climb-marker").forEach((marker) => {
-        marker.setAttribute("aria-pressed", marker.dataset.id === climb.id ? "true" : "false");
+        marker.setAttribute("aria-pressed", String(marker.dataset.climb_id === String(climb.climb_id)));
     });
 }
 
-function addClimbMarkers(climbList) {
-    climbList.forEach((climb) => {
-        const marker = document.createElement("button");
-        marker.type = "button";
-        marker.className = "climb-marker";
-        marker.dataset.id = climb.id;
-        marker.style.left = `${climb.x}%`;
-        marker.style.top = `${climb.y}%`;
-        marker.style.background = climb.color;
-        marker.setAttribute("aria-label", climb.name);
-        marker.setAttribute("aria-pressed", "false");
-        marker.addEventListener("click", () => showClimb(climb));
-        markersRoot.append(marker);
+function createMarker(climb) {
+    const marker = document.createElement("button");
+    marker.type = "button";
+    marker.className = "climb-marker";
+    marker.dataset.climb_id = climb.climb_id;
+    marker.style.left = `${climb.x_position}%`;
+    marker.style.top = `${climb.y_position}%`;
+    marker.setAttribute("aria-label", climb.name);
+    marker.setAttribute("aria-pressed", "false");
+    marker.addEventListener("click", () => showClimb(climb));
+    return marker;
+}
+
+function renderClimbs() {
+    markersRoot.replaceChildren(...climbsOnWall.map(createMarker));
+
+    const hasClimbs = climbsOnWall.length > 0;
+    climbDetails.hidden = !hasClimbs;
+    climbStatus.hidden = hasClimbs;
+    climbStatus.textContent = "No climbs on the wall yet.";
+    if (hasClimbs) {
+        const selectedClimb = climbsOnWall.find((climb) => climb.climb_id === selectedClimbId);
+        showClimb(selectedClimb ?? climbsOnWall[0]);
+    }
+}
+
+function sendJson(url, method, body) {
+    return requestJson(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
     });
 }
 
-if (markersRoot) {
-    addClimbMarkers(climbs);
-    showClimb(climbs.find((climb) => climb.id === "crimson-crack") || climbs[0]);
+async function unarchiveClimb(climb, unarchiveButton) {
+    unarchiveButton.disabled = true;
+    pastClimbsError.hidden = true;
+    try {
+        // The API reads only the climb fields it needs, so the whole climb can be sent back.
+        await sendJson(`/api/climbs/${climb.climb_id}`, "PUT", { ...climb, end_date: null });
+    } catch (error) {
+        pastClimbsError.textContent = `Could not un-archive ${climb.name}: ${error.message}`;
+        pastClimbsError.hidden = false;
+        unarchiveButton.disabled = false;
+        return;
+    }
+    selectedClimbId = climb.climb_id;
+    await loadClimbs();
+    wallMap.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
+function createPastClimbRow(climb) {
+    const row = document.createElement("tr");
+    const cellTexts = [
+        climb.name,
+        climb.grade,
+        climb.community_grade ?? "—",
+        climb.routesetter_names,
+        formatDate(climb.begin_date, SHORT_DATE),
+        formatDate(climb.end_date, SHORT_DATE),
+        String(climb.ascent_count),
+    ];
+    for (const cellText of cellTexts) {
+        row.insertCell().textContent = cellText;
+    }
+
+    const unarchiveButton = document.createElement("button");
+    unarchiveButton.type = "button";
+    unarchiveButton.className = "button";
+    unarchiveButton.textContent = "Un-archive";
+    unarchiveButton.addEventListener("click", () => unarchiveClimb(climb, unarchiveButton));
+    row.insertCell().append(unarchiveButton);
+    return row;
+}
+
+// Most recently taken down first.
+function renderPastClimbs(pastClimbs) {
+    pastClimbs.sort((first, second) => second.end_date.localeCompare(first.end_date));
+    pastClimbRows.replaceChildren(...pastClimbs.map(createPastClimbRow));
+    pastClimbsSection.hidden = pastClimbs.length === 0;
+}
+
+async function loadClimbs() {
+    try {
+        const allClimbs = await requestJson("/api/climbs");
+        climbsOnWall = allClimbs.filter(isOnWall);
+        renderClimbs();
+        renderPastClimbs(allClimbs.filter((climb) => !isOnWall(climb)));
+    } catch (error) {
+        climbDetails.hidden = true;
+        climbStatus.hidden = false;
+        climbStatus.textContent = `Could not load climbs: ${error.message}`;
+    }
+}
+
+async function loadRoutesetterOptions() {
+    const routesetters = await requestJson("/api/routesetters");
+    const options = routesetters.map((routesetter) => {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "routesetter_ids";
+        checkbox.value = routesetter.routesetter_id;
+
+        const option = document.createElement("label");
+        option.className = "routesetter-option";
+        option.append(checkbox, routesetter.name);
+        return option;
+    });
+    document.getElementById("climb-routesetters").append(...options);
+}
+
+function routesetterCheckboxes() {
+    return climbForm.querySelectorAll("[name=routesetter_ids]");
+}
+
+function openClimbDialog(climb) {
+    climbBeingEdited = climb;
+    climbForm.reset();
+    climbFormError.hidden = true;
+    climbDialog.querySelector("h2").textContent = climb ? "Edit Climb" : "New Climb";
+    climbForm.querySelectorAll("[data-edit_only]").forEach((button) => {
+        button.hidden = !climb;
+    });
+
+    if (climb) {
+        climbForm.elements.name.value = climb.name;
+        climbForm.elements.grade.value = climb.grade;
+        climbForm.elements.begin_date.value = climb.begin_date;
+        routesetterCheckboxes().forEach((checkbox) => {
+            checkbox.checked = climb.routesetter_ids.includes(Number(checkbox.value));
+        });
+    } else {
+        climbForm.elements.begin_date.value = today;
+    }
+
+    climbDialog.showModal();
+}
+
+// Returns the ID of the saved climb, so it stays selected after reloading.
+async function saveClimb(endDate) {
+    const position = climbBeingEdited ?? newClimbPosition;
+    const climbFields = {
+        name: climbForm.elements.name.value,
+        grade: climbForm.elements.grade.value,
+        begin_date: climbForm.elements.begin_date.value,
+        end_date: endDate,
+        x_position: position.x_position,
+        y_position: position.y_position,
+        routesetter_ids: [...routesetterCheckboxes()]
+            .filter((checkbox) => checkbox.checked)
+            .map((checkbox) => Number(checkbox.value)),
+    };
+    if (climbBeingEdited) {
+        await sendJson(`/api/climbs/${climbBeingEdited.climb_id}`, "PUT", climbFields);
+        return climbBeingEdited.climb_id;
+    }
+    const createdClimb = await sendJson("/api/climbs", "POST", climbFields);
+    return createdClimb.climb_id;
+}
+
+async function runClimbAction(action) {
+    if (action === "delete") {
+        await requestJson(`/api/climbs/${climbBeingEdited.climb_id}`, { method: "DELETE" });
+        return null;
+    }
+    if (action === "archive") {
+        await saveClimb(today);
+        return null;
+    }
+    return saveClimb(climbBeingEdited?.end_date ?? null);
+}
+
+function setPlacingClimb(isPlacing) {
+    isPlacingClimb = isPlacing;
+    wallMap.classList.toggle("placing", isPlacing);
+    placementHint.hidden = !isPlacing;
+    newClimbButton.textContent = isPlacing ? "Cancel" : "New Climb";
+}
+
+function placeNewClimb(clickEvent) {
+    if (!isPlacingClimb || clickEvent.target.closest(".climb-marker")) {
+        return;
+    }
+    const bounds = wallMap.getBoundingClientRect();
+    // Climbs store positions as DECIMAL(5, 2) percentages.
+    newClimbPosition = {
+        x_position: Number(((clickEvent.clientX - bounds.left) / bounds.width * 100).toFixed(2)),
+        y_position: Number(((clickEvent.clientY - bounds.top) / bounds.height * 100).toFixed(2)),
+    };
+    setPlacingClimb(false);
+    openClimbDialog(null);
+}
+
+climbForm.addEventListener("submit", async (submitEvent) => {
+    submitEvent.preventDefault();
+    const action = submitEvent.submitter.value;
+    if (action === "delete" && !confirm(`Delete ${climbBeingEdited.name}? Its logged ascents are deleted too.`)) {
+        return;
+    }
+
+    try {
+        selectedClimbId = await runClimbAction(action);
+    } catch (error) {
+        climbFormError.textContent = error.message;
+        climbFormError.hidden = false;
+        return;
+    }
+    climbDialog.close();
+    // Renaming or deleting a climb changes the ascents table too (loadAscents is in ascents.js).
+    await Promise.all([loadClimbs(), loadAscents()]);
+});
+
+newClimbButton.addEventListener("click", () => setPlacingClimb(!isPlacingClimb));
+wallMap.addEventListener("click", placeNewClimb);
+document.getElementById("edit-climb-button").addEventListener("click", () => {
+    openClimbDialog(climbsOnWall.find((climb) => climb.climb_id === selectedClimbId));
+});
+
+loadClimbs();
+loadRoutesetterOptions().catch((error) => {
+    document.getElementById("climb-routesetters").append(`Could not load routesetters: ${error.message}`);
+});

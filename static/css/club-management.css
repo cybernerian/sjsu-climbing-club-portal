@@ -3,3 +3,17 @@ main h1 {
     font-size: 2.2rem;
     font-weight: 800;
 }
+
+main h2 {
+    color: var(--light-green);
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.management-intro {
+    padding-bottom: 0;
+}
+
+.management-section {
+    padding-top: 1.5rem;
+}

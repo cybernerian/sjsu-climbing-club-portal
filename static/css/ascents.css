@@ -39,8 +39,33 @@
     padding: 0;
     border: 2px solid #111111;
     border-radius: 50%;
+    background: var(--light-green);
     transform: translate(-50%, -50%);
     cursor: pointer;
+}
+
+.wall-map.placing {
+    cursor: crosshair;
+}
+
+.routesetter-options {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border: 1px solid var(--light-green);
+    font-size: 0.85rem;
+}
+
+.form-dialog .routesetter-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-error {
+    margin: 0;
+    color: #f08080;
 }
 
 .climb-marker[aria-pressed="true"] {
@@ -48,70 +73,8 @@
     outline-offset: 2px;
 }
 
-.button.danger {
-    background: var(--danger-red);
-}
-
-.button.danger:hover {
-    background: var(--danger-red-hover);
-}
-
-.button-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.heading-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-}
-
-.heading-row .button {
-    margin: 0 0 0.5rem;
-}
-
 .wall .info-table {
     width: 100%;
-}
-
-.close-button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font-size: 2rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.edit-climb {
-    width: min(90vw, 32rem);
-    padding: 1.5rem;
-}
-
-.edit-climb form {
-    display: grid;
-    gap: 1rem;
-}
-
-.edit-climb label {
-    display: grid;
-    gap: 0.3rem;
-    font-size: 0.85rem;
-}
-
-.edit-climb input,
-.edit-climb select,
-.edit-climb textarea {
-    padding: 0.5rem;
-    border: 1px solid var(--light-green);
-    background: var(--page-background);
-    color: var(--text);
-    font: inherit;
 }
 
 @media (max-width: 768px) {

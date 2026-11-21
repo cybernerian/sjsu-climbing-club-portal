@@ -156,6 +156,26 @@ section {
     border-bottom-color: var(--light-green);
 }
 
+/* Wide tables scroll sideways on small screens instead of squeezing their columns. */
+.table-scroll {
+    overflow-x: auto;
+}
+
+.table-scroll .info-table {
+    width: 100%;
+}
+
+/* Shrink a row's button column to fit the button. */
+.info-table td:has(> .button) {
+    width: 1%;
+}
+
+.info-table .button {
+    margin: 0;
+    padding: 0.3rem 1rem;
+    white-space: nowrap;
+}
+
 dialog {
     background: var(--page-background);
     color: var(--text);
@@ -180,6 +200,78 @@ dialog::backdrop {
 
 .button:hover {
     background: var(--moss);
+}
+
+/* .button sets display, which would otherwise override the hidden attribute. */
+.button[hidden] {
+    display: none;
+}
+
+.button.danger {
+    background: var(--danger-red);
+}
+
+.button.danger:hover {
+    background: var(--danger-red-hover);
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.heading-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.heading-row .button {
+    margin: 0 0 0.5rem;
+}
+
+.close-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.form-dialog {
+    width: min(90vw, 32rem);
+    padding: 1.5rem;
+}
+
+.form-dialog form {
+    display: grid;
+    gap: 1rem;
+}
+
+.form-dialog label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.form-dialog input,
+.form-dialog select,
+.form-dialog textarea {
+    padding: 0.5rem;
+    border: 1px solid var(--light-green);
+    background: var(--page-background);
+    color: var(--text);
+    font: inherit;
+}
+
+.form-dialog :disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .site-footer {

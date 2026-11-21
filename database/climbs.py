@@ -1,3 +1,7 @@
+from datetime import date
+from decimal import Decimal
+from typing import Any, TypedDict, cast
+
 from db import get_connection
 
 
@@ -38,7 +42,30 @@ def _validate_routesetters(cursor, routesetter_ids):
 
     return routesetter_ids
 
-def get_all_climbs():
+class ClimbSummary(TypedDict):
+    """A climb with its routesetters and the ascents logged on it."""
+
+    climb_id: int
+    name: str | None
+    grade: str | None
+    begin_date: date | None
+    end_date: date | None
+    x_position: Decimal
+    y_position: Decimal
+    routesetter_ids: list[int]
+    routesetter_names: str
+    ascent_count: int
+    community_grade: str | None
+
+
+def get_all_climbs() -> list[ClimbSummary]:
+    """Return every climb, newest first, with its routesetters and ascent stats.
+
+    Returns:
+        One summary per climb. `routesetter_names` is a comma-separated list
+        of full names. `community_grade` is the average of the logged
+        `V<number>` grades, rounded, or None when no one has logged an ascent.
+    """
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -53,6 +80,9 @@ def get_all_climbs():
                 c.x_position,
                 c.y_position,
                 GROUP_CONCAT(
+                    DISTINCT CAST(rs.routesetter_id AS CHAR)
+                ) AS routesetter_ids,
+                GROUP_CONCAT(
                     DISTINCT CONCAT(
                         m.first_name,
                         ' ',
@@ -60,7 +90,9 @@ def get_all_climbs():
                     )
                     ORDER BY m.last_name, m.first_name
                     SEPARATOR ', '
-                ) AS routesetter_names
+                ) AS routesetter_names,
+                COALESCE(ascent_stats.ascent_count, 0) AS ascent_count,
+                ascent_stats.community_grade
             FROM Climbs c
             INNER JOIN RoutesetterSetsClimb rsc
                 ON c.climb_id = rsc.climb_id
@@ -68,6 +100,18 @@ def get_all_climbs():
                 ON rsc.routesetter_id = rs.routesetter_id
             INNER JOIN Members m
                 ON rs.member_id = m.member_id
+            LEFT JOIN (
+                SELECT
+                    climb_id,
+                    COUNT(*) AS ascent_count,
+                    CONCAT(
+                        'V',
+                        ROUND(AVG(CAST(SUBSTRING(ascent_grade, 2) AS UNSIGNED)))
+                    ) AS community_grade
+                FROM Ascents
+                GROUP BY climb_id
+            ) AS ascent_stats
+                ON c.climb_id = ascent_stats.climb_id
             GROUP BY
                 c.climb_id,
                 c.name,
@@ -75,11 +119,24 @@ def get_all_climbs():
                 c.begin_date,
                 c.end_date,
                 c.x_position,
-                c.y_position
+                c.y_position,
+                ascent_stats.ascent_count,
+                ascent_stats.community_grade
             ORDER BY c.begin_date DESC, c.name
         """)
 
-        return cursor.fetchall()
+        # Any: mysql-connector types dictionary rows as tuples or dicts of any column type.
+        rows = cast(list[dict[str, Any]], cursor.fetchall())
+
+        climbs: list[ClimbSummary] = []
+        for row in rows:
+            row["routesetter_ids"] = [
+                int(routesetter_id)
+                for routesetter_id in row["routesetter_ids"].split(",")
+            ]
+            climbs.append(cast(ClimbSummary, row))
+
+        return climbs
 
     finally:
         cursor.close()
