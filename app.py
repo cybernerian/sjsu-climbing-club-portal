@@ -3,10 +3,6 @@ from pathlib import Path
 from db import get_connection
 from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 from flask.json.provider import DefaultJSONProvider
-from database.members import *
-from database.events import *
-from database.officers import *
-from database.routesetters import *
 from database.ascents import add_ascent, delete_ascent, get_all_ascents, update_ascent
 from database.climbs import add_climb, delete_climb, get_all_climbs, update_climb
 from database.members import get_all_members
