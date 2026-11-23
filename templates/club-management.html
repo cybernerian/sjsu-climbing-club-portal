@@ -19,117 +19,53 @@
         <section class="management-intro">
             <h1>Club Management</h1>
             <p>Post events, keep the member list up to date, and assign officers and routesetters.</p>
+            <p id="club-status" hidden></p>
         </section>
 
-        <section class="management-section">
+        <section class="management-section member-management">
             <div class="heading-row">
-                <h2>Events</h2>
-                <button class="button" type="button" commandfor="event-dialog" command="show-modal">New Event</button>
+                <h2>Member Management</h2>
+                <button class="button" type="button" commandfor="member-dialog" command="show-modal">Add Member</button>
             </div>
+            <label class="member-search">
+                <span class="visually-hidden">Search members</span>
+                <input id="member-search" type="search" placeholder="Search members">
+            </label>
             <div class="table-scroll">
-                <table class="info-table">
-                    <tr>
-                        <th>Event</th>
-                        <th>Date</th>
-                        <th>Location</th>
-                        <th>Price</th>
-                        <th></th>
-                    </tr>
-                    <tr data-event_name="Climbing Trip" data-event_date="2026-11-06T09:00" data-location="Mortar Rock" data-description="Day trip to Mortar Rock Park in Berkeley." data-price="5.00">
-                        <td>Climbing Trip</td>
-                        <td><time datetime="2026-11-06T09:00">November 6, 2026, 9:00 AM</time></td>
-                        <td>Mortar Rock</td>
-                        <td>$5.00</td>
-                        <td><button class="button" type="button" commandfor="event-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-event_name="Belay Clinic" data-event_date="2026-11-21T18:00" data-location="SRAC Wall" data-description="Learn to belay with club officers." data-price="0.00">
-                        <td>Belay Clinic</td>
-                        <td><time datetime="2026-11-21T18:00">November 21, 2026, 6:00 PM</time></td>
-                        <td>SRAC Wall</td>
-                        <td>Free</td>
-                        <td><button class="button" type="button" commandfor="event-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-event_name="End of Semester Social" data-event_date="2026-12-05T17:00" data-location="Student Union" data-description="Food and games to close out the semester." data-price="0.00">
-                        <td>End of Semester Social</td>
-                        <td><time datetime="2026-12-05T17:00">December 5, 2026, 5:00 PM</time></td>
-                        <td>Student Union</td>
-                        <td>Free</td>
-                        <td><button class="button" type="button" commandfor="event-dialog" command="show-modal">Edit</button></td>
-                    </tr>
+                <table class="info-table" id="member-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>SJSU ID</th>
+                            <th>Discord</th>
+                            <th>Year</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="member-rows"></tbody>
                 </table>
             </div>
         </section>
 
         <section class="management-section">
             <div class="heading-row">
-                <h2>Members</h2>
-                <button class="button" type="button" commandfor="member-dialog" command="show-modal">Add Member</button>
+                <h2>Event Management</h2>
+                <button class="button" type="button" commandfor="event-dialog" command="show-modal">Add Event</button>
             </div>
             <div class="table-scroll">
-                <table class="info-table">
-                    <tr>
-                        <th>Name</th>
-                        <th>SJSU ID</th>
-                        <th>Discord</th>
-                        <th>Year</th>
-                        <th>Email</th>
-                        <th>Joined</th>
-                        <th></th>
-                    </tr>
-                    <tr data-first_name="Alex" data-last_name="Doe" data-sjsu_id="012345671" data-discord_name="alexdoe" data-school_year="Junior" data-email="alex.doe@sjsu.edu" data-join_date="2025-09-02">
-                        <td>Alex Doe</td>
-                        <td>012345671</td>
-                        <td>alexdoe</td>
-                        <td>Junior</td>
-                        <td>alex.doe@sjsu.edu</td>
-                        <td><time datetime="2025-09-02">09/02/25</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-first_name="Jane" data-last_name="Doe" data-sjsu_id="012345672" data-discord_name="janedoe" data-school_year="Senior" data-email="jane.doe@sjsu.edu" data-join_date="2024-08-28">
-                        <td>Jane Doe</td>
-                        <td>012345672</td>
-                        <td>janedoe</td>
-                        <td>Senior</td>
-                        <td>jane.doe@sjsu.edu</td>
-                        <td><time datetime="2024-08-28">08/28/24</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-first_name="John" data-last_name="Doe" data-sjsu_id="012345673" data-discord_name="johndoe" data-school_year="Senior" data-email="john.doe@sjsu.edu" data-join_date="2024-08-28">
-                        <td>John Doe</td>
-                        <td>012345673</td>
-                        <td>johndoe</td>
-                        <td>Senior</td>
-                        <td>john.doe@sjsu.edu</td>
-                        <td><time datetime="2024-08-28">08/28/24</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-first_name="Riley" data-last_name="Doe" data-sjsu_id="012345674" data-discord_name="rileydoe" data-school_year="Sophomore" data-email="riley.doe@sjsu.edu" data-join_date="2025-09-02">
-                        <td>Riley Doe</td>
-                        <td>012345674</td>
-                        <td>rileydoe</td>
-                        <td>Sophomore</td>
-                        <td>riley.doe@sjsu.edu</td>
-                        <td><time datetime="2025-09-02">09/02/25</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-first_name="Sam" data-last_name="Doe" data-sjsu_id="012345675" data-discord_name="samdoe" data-school_year="Junior" data-email="sam.doe@sjsu.edu" data-join_date="2025-01-27">
-                        <td>Sam Doe</td>
-                        <td>012345675</td>
-                        <td>samdoe</td>
-                        <td>Junior</td>
-                        <td>sam.doe@sjsu.edu</td>
-                        <td><time datetime="2025-01-27">01/27/25</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-first_name="Taylor" data-last_name="Doe" data-sjsu_id="012345676" data-discord_name="taylordoe" data-school_year="Freshman" data-email="taylor.doe@sjsu.edu" data-join_date="2026-08-31">
-                        <td>Taylor Doe</td>
-                        <td>012345676</td>
-                        <td>taylordoe</td>
-                        <td>Freshman</td>
-                        <td>taylor.doe@sjsu.edu</td>
-                        <td><time datetime="2026-08-31">08/31/26</time></td>
-                        <td><button class="button" type="button" commandfor="member-dialog" command="show-modal">Edit</button></td>
-                    </tr>
+                <table class="info-table" id="event-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Price</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="event-rows"></tbody>
                 </table>
             </div>
         </section>
@@ -140,37 +76,15 @@
                 <button class="button" type="button" commandfor="officer-dialog" command="show-modal">Add Officer</button>
             </div>
             <div class="table-scroll">
-                <table class="info-table">
-                    <tr>
-                        <th>Name</th>
-                        <th>Position</th>
-                        <th></th>
-                    </tr>
-                    <tr data-member_id="2" data-position="President">
-                        <td>Jane Doe</td>
-                        <td>President</td>
-                        <td><button class="button" type="button" commandfor="officer-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="5" data-position="Vice President">
-                        <td>Sam Doe</td>
-                        <td>Vice President</td>
-                        <td><button class="button" type="button" commandfor="officer-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="3" data-position="Treasurer">
-                        <td>John Doe</td>
-                        <td>Treasurer</td>
-                        <td><button class="button" type="button" commandfor="officer-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="4" data-position="Events Team">
-                        <td>Riley Doe</td>
-                        <td>Events Team</td>
-                        <td><button class="button" type="button" commandfor="officer-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="6" data-position="Marketing Team">
-                        <td>Taylor Doe</td>
-                        <td>Marketing Team</td>
-                        <td><button class="button" type="button" commandfor="officer-dialog" command="show-modal">Edit</button></td>
-                    </tr>
+                <table class="info-table" id="officer-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="officer-rows"></tbody>
                 </table>
             </div>
         </section>
@@ -181,27 +95,15 @@
                 <button class="button" type="button" commandfor="routesetter-dialog" command="show-modal">Add Routesetter</button>
             </div>
             <div class="table-scroll">
-                <table class="info-table">
-                    <tr>
-                        <th>Name</th>
-                        <th>Routesetting Name</th>
-                        <th></th>
-                    </tr>
-                    <tr data-member_id="1" data-routesetting_name="Alex Doe">
-                        <td>Alex Doe</td>
-                        <td>Alex Doe</td>
-                        <td><button class="button" type="button" commandfor="routesetter-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="2" data-routesetting_name="Jane Doe">
-                        <td>Jane Doe</td>
-                        <td>Jane Doe</td>
-                        <td><button class="button" type="button" commandfor="routesetter-dialog" command="show-modal">Edit</button></td>
-                    </tr>
-                    <tr data-member_id="3" data-routesetting_name="John Doe">
-                        <td>John Doe</td>
-                        <td>John Doe</td>
-                        <td><button class="button" type="button" commandfor="routesetter-dialog" command="show-modal">Edit</button></td>
-                    </tr>
+                <table class="info-table" id="routesetter-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Routesetting Name</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="routesetter-rows"></tbody>
                 </table>
             </div>
         </section>
@@ -209,6 +111,7 @@
 
     <dialog id="event-dialog" class="form-dialog" data-item_name="Event" aria-labelledby="event-dialog-title">
         <form method="dialog">
+            <input type="hidden" name="event_id">
             <div class="heading-row">
                 <h2 id="event-dialog-title">Event</h2>
                 <button class="close-button" type="button" commandfor="event-dialog" command="close" aria-label="Close">&times;</button>
@@ -233,6 +136,12 @@
                 Description
                 <textarea name="description" rows="4"></textarea>
             </label>
+            <label>
+                Photo
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+            </label>
+            <img class="current-image" alt="Current event photo" hidden>
+            <p class="form-error" role="alert" hidden></p>
             <div class="button-row">
                 <button class="button" value="save">Save Event</button>
                 <button class="button danger" value="delete" formnovalidate>Delete Event</button>
@@ -242,6 +151,7 @@
 
     <dialog id="member-dialog" class="form-dialog" data-item_name="Member" aria-labelledby="member-dialog-title">
         <form method="dialog">
+            <input type="hidden" name="member_id">
             <div class="heading-row">
                 <h2 id="member-dialog-title">Member</h2>
                 <button class="close-button" type="button" commandfor="member-dialog" command="close" aria-label="Close">&times;</button>
@@ -281,6 +191,7 @@
                 Join Date
                 <input type="date" name="join_date" min="2000-01-01" max="2500-12-31" required>
             </label>
+            <p class="form-error" role="alert" hidden></p>
             <div class="button-row">
                 <button class="button" value="save">Save Member</button>
                 <button class="button danger" value="delete" formnovalidate>Remove Member</button>
@@ -290,31 +201,25 @@
 
     <dialog id="officer-dialog" class="form-dialog" data-item_name="Officer" aria-labelledby="officer-dialog-title">
         <form method="dialog">
+            <input type="hidden" name="officer_id">
             <div class="heading-row">
                 <h2 id="officer-dialog-title">Officer</h2>
                 <button class="close-button" type="button" commandfor="officer-dialog" command="close" aria-label="Close">&times;</button>
             </div>
             <label>
                 Member
-                <select name="member_id" required>
-                    <option value="1">Alex Doe</option>
-                    <option value="2">Jane Doe</option>
-                    <option value="3">John Doe</option>
-                    <option value="4">Riley Doe</option>
-                    <option value="5">Sam Doe</option>
-                    <option value="6">Taylor Doe</option>
-                </select>
+                <select name="member_id" required></select>
             </label>
             <label>
                 Position
-                <select name="position" required>
-                    <option>President</option>
-                    <option>Vice President</option>
-                    <option>Treasurer</option>
-                    <option>Events Team</option>
-                    <option>Marketing Team</option>
-                </select>
+                <input type="text" name="position" maxlength="100" required>
             </label>
+            <label>
+                Photo
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+            </label>
+            <img class="current-image" alt="Current officer photo" hidden>
+            <p class="form-error" role="alert" hidden></p>
             <div class="button-row">
                 <button class="button" value="save">Save Officer</button>
                 <button class="button danger" value="delete" formnovalidate>Remove Officer</button>
@@ -324,25 +229,25 @@
 
     <dialog id="routesetter-dialog" class="form-dialog" data-item_name="Routesetter" aria-labelledby="routesetter-dialog-title">
         <form method="dialog">
+            <input type="hidden" name="routesetter_id">
             <div class="heading-row">
                 <h2 id="routesetter-dialog-title">Routesetter</h2>
                 <button class="close-button" type="button" commandfor="routesetter-dialog" command="close" aria-label="Close">&times;</button>
             </div>
             <label>
                 Member
-                <select name="member_id" required>
-                    <option value="1">Alex Doe</option>
-                    <option value="2">Jane Doe</option>
-                    <option value="3">John Doe</option>
-                    <option value="4">Riley Doe</option>
-                    <option value="5">Sam Doe</option>
-                    <option value="6">Taylor Doe</option>
-                </select>
+                <select name="member_id" required></select>
             </label>
             <label>
                 Routesetting Name
                 <input type="text" name="routesetting_name" maxlength="100" required>
             </label>
+            <label>
+                Photo
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+            </label>
+            <img class="current-image" alt="Current routesetter photo" hidden>
+            <p class="form-error" role="alert" hidden></p>
             <div class="button-row">
                 <button class="button" value="save">Save Routesetter</button>
                 <button class="button danger" value="delete" formnovalidate>Remove Routesetter</button>
@@ -350,21 +255,7 @@
         </form>
     </dialog>
 
-    <footer class="site-footer">
-        <div class="university">
-            <a href="https://www.sjsu.edu/"><strong>SJSU</strong> San José State University</a>
-            <address>One Washington Square<br>San José, CA 95192</address>
-        </div>
-        <a class="brand" href="index.html">
-            <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="24" height="24">
-            SJSU Climbing Club
-        </a>
-        <nav>
-            <a href="https://forms.gle/iHCjSw2qTzLk23z66">Join the Club!</a>
-            <a href="https://www.instagram.com/sjsuclimbs">Instagram</a>
-            <a href="https://discord.gg/u7mbn9Cm">Discord</a>
-        </nav>
-    </footer>
+    {% include "footer.html" %}
     <script src="../static/js/club-management.js"></script>
     <script src="../static/js/clerk-config.js"></script>
     <script src="../static/js/auth.js"></script>

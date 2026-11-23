@@ -50,20 +50,39 @@ async function loadClimberOptions() {
     ascentForm.elements.member_id.append(...members.map((member) => new Option(member.name, member.member_id)));
 }
 
-function showClimbOptions(climbs) {
-    const climbOptions = climbs.map((climb) => new Option(`${climb.name} (${climb.grade})`, climb.climb_id));
-    if (climbOptions.length === 0) {
-        climbOptions.push(new Option("No climbs on the wall yet", ""));
-    }
-    ascentForm.elements.climb_id.replaceChildren(...climbOptions);
+const ascentMarkers = document.getElementById("ascent-markers");
+const ascentClimbName = document.getElementById("ascent-climb-name");
+
+function renderAscentMap(selectedClimbIdOnMap) {
+    ascentMarkers.replaceChildren(...climbsOnWall.map((climb) => {
+        const marker = document.createElement("button");
+        marker.type = "button";
+        marker.className = "climb-marker";
+        marker.dataset.climb_id = climb.climb_id;
+        marker.style.left = `${climb.x_position}%`;
+        marker.style.top = `${climb.y_position}%`;
+        if (climb.color) {
+            marker.style.background = climb.color;
+        }
+        marker.setAttribute("aria-label", climb.name);
+        marker.setAttribute("aria-pressed", String(climb.climb_id === selectedClimbIdOnMap));
+        marker.addEventListener("click", () => {
+            // An existing ascent keeps its climb; a new one is chosen from the map.
+            if (!ascentBeingEdited) {
+                selectAscentClimb(climb);
+            }
+        });
+        return marker;
+    }));
 }
 
-// Start the climber's grade at the climb's set grade, which most people agree with.
-function suggestClimbGrade() {
-    const chosenClimb = climbsOnWall.find((climb) => climb.climb_id === Number(ascentForm.elements.climb_id.value));
-    if (chosenClimb) {
-        ascentForm.elements.ascent_grade.value = chosenClimb.grade;
-    }
+function selectAscentClimb(climb) {
+    ascentForm.elements.climb_id.value = climb.climb_id;
+    ascentClimbName.textContent = climb.name;
+    ascentForm.elements.ascent_grade.value = climb.grade;
+    ascentMarkers.querySelectorAll(".climb-marker").forEach((marker) => {
+        marker.setAttribute("aria-pressed", String(marker.dataset.climb_id === String(climb.climb_id)));
+    });
 }
 
 function openAscentDialog(ascent) {
@@ -76,21 +95,28 @@ function openAscentDialog(ascent) {
     });
     // The climber and climb identify a logged ascent, so only its grade and date can change.
     ascentForm.elements.member_id.disabled = Boolean(ascent);
-    ascentForm.elements.climb_id.disabled = Boolean(ascent);
 
     if (ascent) {
-        // The climb may be archived, so it isn't necessarily on the wall.
-        showClimbOptions([{ climb_id: ascent.climb_id, name: ascent.climb_name, grade: ascent.climb_grade }]);
+        ascentForm.elements.climb_id.value = ascent.climb_id;
+        ascentClimbName.textContent = ascent.climb_name;
         ascentForm.elements.member_id.value = ascent.member_id;
         ascentForm.elements.ascent_grade.value = ascent.ascent_grade;
         ascentForm.elements.ascent_date.value = ascent.ascent_date;
+        renderAscentMap(ascent.climb_id);
     } else {
-        showClimbOptions(climbsOnWall);
-        if (selectedClimbId !== null) {
-            ascentForm.elements.climb_id.value = selectedClimbId;
-        }
-        suggestClimbGrade();
+        ascentForm.elements.climb_id.value = "";
+        ascentClimbName.textContent = climbsOnWall.length ? "Click a climb on the map" : "No climbs on the wall yet";
         ascentForm.elements.ascent_date.value = today;
+        renderAscentMap(null);
+        const selectedClimb = climbsOnWall.find((climb) => climb.climb_id === selectedClimbId);
+        if (selectedClimb) {
+            selectAscentClimb(selectedClimb);
+        }
+        // A signed-in member logs the ascent as themselves.
+        if (window.currentAccount?.memberId) {
+            ascentForm.elements.member_id.value = window.currentAccount.memberId;
+            ascentForm.elements.member_id.disabled = true;
+        }
     }
 
     ascentDialog.showModal();
@@ -118,6 +144,11 @@ async function runAscentAction(action) {
 
 ascentForm.addEventListener("submit", async (submitEvent) => {
     submitEvent.preventDefault();
+    if (!ascentForm.elements.climb_id.value) {
+        ascentFormError.textContent = "Click a climb on the map.";
+        ascentFormError.hidden = false;
+        return;
+    }
     const action = submitEvent.submitter.value;
     if (action === "delete" && !confirm(`Delete this ascent of ${ascentBeingEdited.climb_name}?`)) {
         return;
@@ -135,7 +166,6 @@ ascentForm.addEventListener("submit", async (submitEvent) => {
     await Promise.all([loadAscents(), loadClimbs()]);
 });
 
-ascentForm.elements.climb_id.addEventListener("change", suggestClimbGrade);
 document.getElementById("log-ascent-button").addEventListener("click", () => openAscentDialog(null));
 
 loadAscents();

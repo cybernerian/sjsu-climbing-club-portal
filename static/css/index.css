@@ -1,31 +1,52 @@
 .hero,
 .ascent {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.1fr 0.9fr;
     align-items: center;
     gap: 2.5rem;
+    background: var(--white);
+}
+
+.hero h1,
+.ascent h2,
+.officers h2 {
+    color: var(--heading);
+    font-weight: 800;
 }
 
 .hero h1 {
-    color: var(--light-green);
-    font-size: 2.2rem;
-    font-weight: 800;
+    font-size: 2rem;
 }
 
-.ascent h2 {
-    color: var(--light-green);
-    font-size: 1.8rem;
-    font-weight: 800;
+.ascent h2,
+.officers h2 {
+    font-size: 1.7rem;
 }
 
 .hero img,
 .ascent > a img {
     width: 100%;
+    border-radius: 0.3rem;
     object-fit: cover;
 }
 
 .ascent > a img {
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
+}
+
+.meet-line {
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.social-links a {
+    color: var(--heading);
 }
 
 .events {
@@ -33,12 +54,13 @@
     padding-left: 0;
     padding-right: 0;
     overflow: hidden;
+    background: var(--sage);
     color: var(--white);
 }
 
-.events input {
-    position: absolute;
-    opacity: 0;
+#events-status {
+    margin: 0 1.5rem 1.5rem;
+    text-align: center;
 }
 
 .event-track {
@@ -57,26 +79,35 @@
     justify-content: center;
     gap: 2rem;
     padding: 2.5rem 4rem;
-    border: 2px solid var(--dark-green);
-    background: var(--moss);
 }
 
 .event-slide img {
-    width: 260px;
+    width: 220px;
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    background: var(--white);
 }
 
 .events h2 {
     width: 70%;
-    margin: 0 auto 1.5rem;
-    padding: 0.5rem 1rem;
-    background: var(--dark-green);
-    font-size: 1.3rem;
+    margin: 0 auto 1rem;
+    font-size: 1.7rem;
+    text-align: center;
 }
 
 .event-slide .info-table {
-    font-size: 1.1rem;
+    background: transparent;
+    border: 0;
+    color: var(--white);
+    font-size: 1.15rem;
+}
+
+.event-slide .info-table th,
+.event-slide .info-table td {
+    border: 0;
+    background: transparent;
+    color: var(--white);
+    padding: 0.15rem 0.4rem;
 }
 
 .event-arrow {
@@ -84,8 +115,10 @@
     top: 50%;
     width: 1.1rem;
     height: 1.1rem;
+    padding: 0;
     border: solid var(--white);
     border-width: 0 0 3px 3px;
+    background: none;
     cursor: pointer;
     visibility: hidden;
 }
@@ -107,116 +140,74 @@
     margin-top: 1rem;
 }
 
-.event-dots label {
+.event-dots button {
     width: 0.5rem;
     height: 0.5rem;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    background: var(--moss);
+    background: rgba(255, 255, 255, 0.45);
     cursor: pointer;
 }
 
-/* One rule set per slide; add another when a slide is added. */
-#event-1:checked ~ .event-track { --slide-index: 0; }
-#event-2:checked ~ .event-track { --slide-index: 1; }
-#event-3:checked ~ .event-track { --slide-index: 2; }
-
-#event-1:checked ~ .event-track > :nth-child(1) .event-arrow,
-#event-2:checked ~ .event-track > :nth-child(2) .event-arrow,
-#event-3:checked ~ .event-track > :nth-child(3) .event-arrow {
+.event-slide.is-current .event-arrow {
     visibility: visible;
 }
 
-#event-1:checked ~ .event-dots > :nth-child(1),
-#event-2:checked ~ .event-dots > :nth-child(2),
-#event-3:checked ~ .event-dots > :nth-child(3) {
-    background: var(--light-green);
+.event-dots button.is-current {
+    background: var(--white);
 }
 
-.events input:focus-visible ~ .event-dots {
-    outline: 2px solid var(--light-green);
-    outline-offset: 4px;
-}
-
-.preview-link {
-    cursor: zoom-in;
-}
-
-.preview-link img {
-    border: 2px solid var(--dark-green);
-}
-
-.image-preview {
-    padding: 0;
-    cursor: zoom-out;
-}
-
-.image-preview img {
-    max-width: 90vw;
-    max-height: 90vh;
-}
-
-.people th,
-.people td {
+.ascent {
     text-align: center;
 }
 
-.people img {
-    margin: 0 auto;
-    border-radius: 50%;
+.ascent .button {
+    margin-top: 0.5rem;
 }
 
-.officers .people {
-    margin: 0 auto;
+.people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 2rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people li {
+    display: grid;
+    justify-items: center;
+    width: 9rem;
+    font-size: 0.85rem;
+}
+
+.people img {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.4rem;
+    border-radius: 50%;
+    background: #d7ddd8;
 }
 
 .officers {
-    background: var(--moss);
+    background: var(--sage);
     color: var(--white);
     text-align: center;
 }
 
-.officers h2 {
-    margin-bottom: 1.5rem;
+.officers h2,
+.officers .people strong,
+.officers .people span {
+    color: var(--white);
+}
+
+.preview-link img {
+    border: 0;
 }
 
 @media (max-width: 768px) {
-    /* Transpose people tables so each person is one row: cells are placed into
-       role/name/picture columns, and dense flow fills each column top-down. */
-    .people tbody {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        grid-auto-flow: row dense;
-        gap: 2px;
-        padding: 2px;
-    }
-
-    .people tr {
-        display: contents;
-    }
-
-    .people th {
-        grid-column: 1;
-    }
-
-    .people th[colspan] {
-        grid-column: 1 / -1;
-    }
-
-    .people td {
-        grid-column: 2;
-    }
-
-    .people td:has(img) {
-        grid-column: 3;
-    }
-
-    .people th,
-    .people td {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
     .hero,
     .ascent {
         grid-template-columns: 1fr;

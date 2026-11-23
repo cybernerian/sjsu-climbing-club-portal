@@ -1,3 +1,4 @@
+from database.images import image_column_sql
 from db import get_connection
 
 
@@ -6,14 +7,15 @@ def get_all_events():
     cursor = connection.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 event_id,
                 event_name,
                 event_date,
                 location,
                 description,
-                Price AS price
+                Price AS price,
+                {image_column_sql("Events")}
             FROM Events
             ORDER BY event_date
         """)

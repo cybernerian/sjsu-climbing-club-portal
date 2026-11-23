@@ -1,3 +1,4 @@
+from database.images import image_column_sql
 from db import get_connection
 
 
@@ -6,14 +7,15 @@ def get_all_officers():
     cursor = connection.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 Officers.officer_id,
                 Officers.member_id,
                 Officers.position,
                 Members.first_name,
                 Members.last_name,
-                Members.email
+                Members.email,
+                {image_column_sql("Officers", "Officers")}
             FROM Officers
             INNER JOIN Members
                 ON Officers.member_id = Members.member_id

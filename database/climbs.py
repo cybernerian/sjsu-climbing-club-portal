@@ -1,8 +1,28 @@
+import json
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, TypedDict, cast
 
+from mysql.connector import Error
+
 from db import get_connection
+
+# The hold colors used on the original wall map.
+CLIMB_COLORS: frozenset[str] = frozenset({
+    "#f2d230",
+    "#3b6fe0",
+    "#e86ab0",
+    "#f7f7f7",
+    "#3cbe55",
+    "#7a3ec8",
+    "#e23b3b",
+    "#161616",
+})
+COLOR_FILE = Path(__file__).resolve().parent.parent / "instance" / "climb_colors.json"
+# Duplicate column, or ALTER denied to the application user.
+_SKIPPED_ALTER = {1060, 1142}
+_has_color_column = False
 
 
 def _validate_routesetters(cursor, routesetter_ids):
@@ -52,10 +72,63 @@ class ClimbSummary(TypedDict):
     end_date: date | None
     x_position: Decimal
     y_position: Decimal
+    color: str | None
     routesetter_ids: list[int]
     routesetter_names: str
     ascent_count: int
     community_grade: str | None
+
+
+def ensure_color_column() -> None:
+    """Add Climbs.color when the database user is allowed to change the table."""
+    global _has_color_column
+    connection = get_connection()
+    cursor = connection.cursor()
+    try:
+        try:
+            cursor.execute("ALTER TABLE Climbs ADD COLUMN color CHAR(7) NULL")
+            connection.commit()
+        except Error as error:
+            if error.errno not in _SKIPPED_ALTER:
+                raise
+        cursor.execute(
+            """
+            SELECT COUNT(*)
+            FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'Climbs'
+                AND COLUMN_NAME = 'color'
+            """
+        )
+        _has_color_column = cursor.fetchone()[0] > 0
+    finally:
+        cursor.close()
+        connection.close()
+
+
+def _saved_colors() -> dict[str, str]:
+    """Colors kept beside the database when the color column cannot be added."""
+    if not COLOR_FILE.is_file():
+        return {}
+    saved = json.loads(COLOR_FILE.read_text(encoding="utf-8"))
+    return saved if isinstance(saved, dict) else {}
+
+
+def _remember_color(climb_id: int, color: str) -> None:
+    if _has_color_column:
+        return
+    colors = _saved_colors()
+    colors[str(climb_id)] = color
+    COLOR_FILE.parent.mkdir(exist_ok=True)
+    COLOR_FILE.write_text(json.dumps(colors), encoding="utf-8")
+
+
+def _forget_color(climb_id: int) -> None:
+    if _has_color_column or not COLOR_FILE.is_file():
+        return
+    colors = _saved_colors()
+    colors.pop(str(climb_id), None)
+    COLOR_FILE.write_text(json.dumps(colors), encoding="utf-8")
 
 
 def get_all_climbs() -> list[ClimbSummary]:
@@ -70,7 +143,7 @@ def get_all_climbs() -> list[ClimbSummary]:
     cursor = connection.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 c.climb_id,
                 c.name,
@@ -79,6 +152,7 @@ def get_all_climbs() -> list[ClimbSummary]:
                 c.end_date,
                 c.x_position,
                 c.y_position,
+                {"c.color" if _has_color_column else "NULL AS color"},
                 GROUP_CONCAT(
                     DISTINCT CAST(rs.routesetter_id AS CHAR)
                 ) AS routesetter_ids,
@@ -120,6 +194,7 @@ def get_all_climbs() -> list[ClimbSummary]:
                 c.end_date,
                 c.x_position,
                 c.y_position,
+                {"c.color," if _has_color_column else ""}
                 ascent_stats.ascent_count,
                 ascent_stats.community_grade
             ORDER BY c.begin_date DESC, c.name
@@ -134,6 +209,8 @@ def get_all_climbs() -> list[ClimbSummary]:
                 int(routesetter_id)
                 for routesetter_id in row["routesetter_ids"].split(",")
             ]
+            if not row.get("color"):
+                row["color"] = _saved_colors().get(str(row["climb_id"]))
             climbs.append(cast(ClimbSummary, row))
 
         return climbs
@@ -149,6 +226,7 @@ def add_climb(
     end_date,
     x_position,
     y_position,
+    color,
     routesetter_ids # List of routesetter IDs
 ):
     connection = get_connection()
@@ -162,7 +240,7 @@ def add_climb(
             routesetter_ids
         )
 
-        cursor.execute("""
+        cursor.execute(f"""
             INSERT INTO Climbs
                 (
                     name,
@@ -171,15 +249,17 @@ def add_climb(
                     end_date,
                     x_position,
                     y_position
+                    {", color" if _has_color_column else ""}
                 )
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s{", %s" if _has_color_column else ""})
         """, (
             name,
             grade,
             begin_date,
             end_date,
             x_position,
-            y_position
+            y_position,
+            *( (color,) if _has_color_column else () )
         ))
 
         climb_id = cursor.lastrowid
@@ -194,6 +274,7 @@ def add_climb(
         ])
 
         connection.commit()
+        _remember_color(climb_id, color)
 
         return climb_id
 
@@ -213,6 +294,7 @@ def update_climb(
     end_date,
     x_position,
     y_position,
+    color,
     routesetter_ids
 ):
     connection = get_connection()
@@ -226,7 +308,7 @@ def update_climb(
             routesetter_ids
         )
 
-        cursor.execute("""
+        cursor.execute(f"""
             UPDATE Climbs
             SET
                 name = %s,
@@ -235,6 +317,7 @@ def update_climb(
                 end_date = %s,
                 x_position = %s,
                 y_position = %s
+                {", color = %s" if _has_color_column else ""}
             WHERE climb_id = %s
         """, (
             name,
@@ -243,7 +326,7 @@ def update_climb(
             end_date,
             x_position,
             y_position,
-            climb_id
+            *( (color, climb_id) if _has_color_column else (climb_id,) )
         ))
 
         if cursor.rowcount == 0:
@@ -265,6 +348,7 @@ def update_climb(
         ])
 
         connection.commit()
+        _remember_color(climb_id, color)
 
         return True
 
@@ -292,6 +376,8 @@ def delete_climb(climb_id):
         rows_deleted = cursor.rowcount
 
         connection.commit()
+        if rows_deleted:
+            _forget_color(climb_id)
 
         return rows_deleted
 

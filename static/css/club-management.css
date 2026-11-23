@@ -1,19 +1,44 @@
-main h1 {
-    color: var(--light-green);
-    font-size: 2.2rem;
-    font-weight: 800;
+#club-status {
+    margin-top: 0.75rem;
 }
 
-main h2 {
-    color: var(--light-green);
-    font-size: 1.8rem;
-    font-weight: 800;
+.form-error {
+    color: #9d2c2c;
 }
 
-.management-intro {
-    padding-bottom: 0;
+.current-image {
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: 0.3rem;
 }
 
-.management-section {
-    padding-top: 1.5rem;
+.management-intro h1,
+.management-section h2 {
+    color: var(--heading);
+}
+
+.member-search {
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.member-search input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #d5d5d5;
+    background: var(--white);
+    color: var(--text);
+    font: inherit;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }

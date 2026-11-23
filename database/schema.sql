@@ -18,13 +18,15 @@ CREATE TABLE IF NOT EXISTS Events (
     event_date DATETIME NOT NULL,
     location VARCHAR(100) NOT NULL,
     description TEXT,
-    Price DECIMAL(3, 2) NOT NULL
+    Price DECIMAL(3, 2) NOT NULL,
+    image_path VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS Officers (
     officer_id INT AUTO_INCREMENT PRIMARY KEY,
     member_id INT NOT NULL,
-    position ENUM('President', 'Vice President', 'Treasurer', 'Events Team', 'Marketing Team') NOT NULL,
+    position VARCHAR(100) NOT NULL,
+    image_path VARCHAR(255),
     FOREIGN KEY (member_id) REFERENCES Members(member_id) ON DELETE CASCADE
 );
 
@@ -32,6 +34,7 @@ CREATE TABLE IF NOT EXISTS Routesetters (
     routesetter_id INT AUTO_INCREMENT PRIMARY KEY,
     member_id INT NOT NULL,
     routesetting_name VARCHAR(100) NOT NULL,
+    image_path VARCHAR(255),
     FOREIGN KEY (member_id) REFERENCES Members(member_id) ON DELETE CASCADE
 );
 
@@ -42,7 +45,8 @@ CREATE TABLE IF NOT EXISTS Climbs (
     begin_date DATE,
     end_date DATE,
     x_position DECIMAL(5, 2) NOT NULL,
-    y_position DECIMAL(5, 2) NOT NULL
+    y_position DECIMAL(5, 2) NOT NULL,
+    color CHAR(7)
 );
 
 CREATE TABLE IF NOT EXISTS RoutesetterSetsClimb (

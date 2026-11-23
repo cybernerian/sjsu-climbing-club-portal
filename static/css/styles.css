@@ -17,14 +17,17 @@
 :root {
     --dark-green: #0b3d2c;
     --moss: #2f4a3e;
-    --light-green: #7fbf9e;
+    --light-green: #6C887F;
     --brown: #b87333;
     --danger-red: #8b2c2c;
     --danger-red-hover: #a83a3a;
-    --page-background: #1b1b1b;
-    --text: #e6e6e6;
+    --page-background: #E8E8E8;
+    --sage: #8fa396;
+    --panel: #D9D9D9;
+    --heading: #1d6a45;
+    --text: #1c332b;
     --white: #ffffff;
-    --content-width: 64rem;
+    --content-width: 68rem;
 }
 
 * {
@@ -50,6 +53,10 @@ img {
     display: block;
     max-width: 100%;
     height: auto;
+}
+
+img[hidden] {
+    display: none;
 }
 
 a {
@@ -121,17 +128,18 @@ section {
     border-radius: 50%;
 }
 
-/* Double outline modeled on lukesmith.xyz: framed table, separately bordered cells. */
 .info-table {
-    border: 2px solid var(--brown);
-    border-spacing: 2px;
+    width: 100%;
+    border: 1px solid #d5d5d5;
+    border-collapse: collapse;
+    background: var(--white);
     font-size: 0.9rem;
 }
 
 .info-table th,
 .info-table td {
-    padding: 0.4rem 0.9rem;
-    border: 1px solid var(--light-green);
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid #e4e4e4;
     text-align: left;
 }
 
@@ -140,20 +148,21 @@ section {
 }
 
 .info-table th {
-    background: var(--dark-green);
-    color: var(--white);
+    background: transparent;
+    color: var(--dark-green);
+    font-weight: 700;
 }
 
 /* Underline style adapted from bcionescu.com (MIT License, Copyright (c) 2025 Cristian Ionescu). */
 .info-table a {
     overflow-wrap: anywhere;
-    color: var(--light-green);
-    border-bottom: 1px solid rgba(127, 191, 158, 0.3);
+    color: var(--heading);
+    border-bottom: 1px solid rgba(29, 106, 69, 0.3);
     transition: border-color 0.3s ease;
 }
 
 .info-table a:hover {
-    border-bottom-color: var(--light-green);
+    border-bottom-color: var(--heading);
 }
 
 /* Wide tables scroll sideways on small screens instead of squeezing their columns. */
@@ -177,9 +186,10 @@ section {
 }
 
 dialog {
-    background: var(--page-background);
+    background: var(--white);
     color: var(--text);
     border: 2px solid var(--dark-green);
+    border-radius: 0.4rem;
 }
 
 dialog::backdrop {
@@ -189,13 +199,24 @@ dialog::backdrop {
 .button {
     display: inline-block;
     margin: 0.5rem 0 1.5rem;
-    padding: 0.6rem 1.5rem;
-    border: 0;
+    padding: 0.55rem 1.4rem;
+    border: 2px solid var(--dark-green);
+    border-radius: 999px;
     background: var(--dark-green);
     color: var(--white);
     font: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+}
+
+.button.outline {
+    background: transparent;
+    color: var(--dark-green);
+}
+
+.button.outline:hover {
+    background: var(--dark-green);
+    color: var(--white);
 }
 
 .button:hover {
@@ -263,8 +284,9 @@ dialog::backdrop {
 .form-dialog select,
 .form-dialog textarea {
     padding: 0.5rem;
-    border: 1px solid var(--light-green);
-    background: var(--page-background);
+    border: 1px solid #b7b7b7;
+    border-radius: 0.25rem;
+    background: var(--white);
     color: var(--text);
     font: inherit;
 }
@@ -275,11 +297,30 @@ dialog::backdrop {
 }
 
 .site-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
     padding-top: 1.5rem;
     padding-bottom: 1.5rem;
+}
+
+.footer-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.footer-main .brand {
+    margin-top: 1rem;
+}
+
+.developers p {
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+}
+
+.developers ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .university {
@@ -308,5 +349,9 @@ dialog::backdrop {
     .info-table th,
     .info-table td {
         padding: 0.4rem 0.5rem;
+    }
+
+    .footer-main {
+        flex-direction: column;
     }
 }

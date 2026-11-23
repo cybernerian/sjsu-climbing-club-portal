@@ -1,3 +1,4 @@
+from database.images import image_column_sql
 from db import get_connection
 
 
@@ -6,14 +7,15 @@ def get_all_routesetters():
     cursor = connection.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT
                 Routesetters.routesetter_id,
                 Routesetters.member_id,
                 Routesetters.routesetting_name,
                 Members.first_name,
                 Members.last_name,
-                Members.email
+                Members.email,
+                {image_column_sql("Routesetters", "Routesetters")}
             FROM Routesetters
             INNER JOIN Members
                 ON Routesetters.member_id = Members.member_id

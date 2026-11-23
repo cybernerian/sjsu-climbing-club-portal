@@ -52,16 +52,86 @@ function showSetupMessage() {
     }
 }
 
-async function userIsOfficer() {
+const GUEST_ACCOUNT = {
+    signedIn: false,
+    email: null,
+    memberId: null,
+    name: null,
+    isOfficer: false,
+    isRoutesetter: false,
+};
+
+window.currentAccount = { ...GUEST_ACCOUNT };
+
+window.sessionToken = async function sessionToken() {
+    if (!window.Clerk?.session) {
+        return "";
+    }
+    return (await window.Clerk.session.getToken()) || "";
+};
+
+window.authHeaders = async function authHeaders() {
+    const token = await window.sessionToken();
+    const headers = {};
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+    const profile = typeof clerkProfile === "function" ? clerkProfile() : null;
+    if (profile?.userId) {
+        headers["X-Clerk-User-Id"] = profile.userId;
+    }
+    if (profile?.email) {
+        headers["X-Clerk-Email"] = profile.email;
+    }
+    if (profile?.firstName) {
+        headers["X-Clerk-First-Name"] = profile.firstName;
+    }
+    if (profile?.lastName) {
+        headers["X-Clerk-Last-Name"] = profile.lastName;
+    }
+    return headers;
+};
+
+function clerkProfile() {
+    const user = window.Clerk?.user;
+    if (!user) {
+        return null;
+    }
+    const primary = user.primaryEmailAddress?.emailAddress
+        || user.emailAddresses?.[0]?.emailAddress
+        || "";
+    return {
+        userId: user.id,
+        email: primary,
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+    };
+}
+
+async function loadAccount() {
+    const headers = await window.authHeaders();
+    const profile = clerkProfile();
+    if (!headers.Authorization || !profile?.email) {
+        window.currentAccount = { ...GUEST_ACCOUNT };
+        return;
+    }
     try {
-        const response = await fetch("/api/officer");
+        const response = await fetch("/api/account", {
+            method: "POST",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify(profile),
+        });
         if (!response.ok) {
-            return false;
+            const errorBody = await response.json().catch(() => ({}));
+            window.currentAccount = {
+                ...GUEST_ACCOUNT,
+                loadError: errorBody.error ?? "Could not check this account.",
+            };
+            return;
         }
-        const body = await response.json();
-        return body.isOfficer === true;
+        window.currentAccount = await response.json();
     } catch {
-        return false;
+        window.currentAccount = { ...GUEST_ACCOUNT, loadError: "Could not check this account." };
     }
 }
 
@@ -82,16 +152,19 @@ async function syncAccountLink() {
             });
             userButton.dataset.mounted = "true";
         }
+        await loadAccount();
         if (manageLink) {
-            manageLink.hidden = !(await userIsOfficer());
+            manageLink.hidden = window.currentAccount.isOfficer !== true;
         }
     } else {
+        window.currentAccount = { ...GUEST_ACCOUNT };
         accountLink.hidden = false;
         userButton.hidden = true;
         if (manageLink) {
             manageLink.hidden = true;
         }
     }
+    document.dispatchEvent(new Event("auth-ready"));
 }
 
 async function startAuth() {
@@ -103,6 +176,7 @@ async function startAuth() {
             return;
         }
         showSetupMessage();
+        document.dispatchEvent(new Event("auth-ready"));
         return;
     }
 
@@ -118,6 +192,7 @@ async function startAuth() {
             return;
         }
         showSetupMessage();
+        document.dispatchEvent(new Event("auth-ready"));
         return;
     }
 
@@ -167,5 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         showSetupMessage();
+        document.dispatchEvent(new Event("auth-ready"));
     });
 });

@@ -79,7 +79,8 @@ def update_member(
     school_year,
     first_name,
     last_name,
-    email
+    email,
+    join_date
 ):
     connection = get_connection()
     cursor = connection.cursor()
@@ -93,7 +94,8 @@ def update_member(
                 school_year = %s,
                 first_name = %s,
                 last_name = %s,
-                email = %s
+                email = %s,
+                join_date = %s
             WHERE member_id = %s
         """, (
             sjsu_id,
@@ -102,6 +104,7 @@ def update_member(
             first_name,
             last_name,
             email,
+            join_date,
             member_id
         ))
 

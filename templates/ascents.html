@@ -18,8 +18,8 @@
     <main>
         <section class="wall">
             <div class="heading-row">
-                <h1>SRAC Wall</h1>
-                <button id="new-climb-button" class="button" type="button">New Climb</button>
+                <h1><span>ASCENTS</span> - SRAC Wall</h1>
+                <button id="new-climb-button" class="button outline" type="button" hidden>New Climb</button>
             </div>
             <p id="placement-hint" hidden>Click the wall where the new climb is.</p>
             <div class="climb-view">
@@ -30,33 +30,19 @@
 
                 <div>
                     <p id="climb-status">Loading climbs…</p>
-                    <div id="climb-details" hidden>
-                        <table class="info-table">
-                            <tr>
-                                <th id="climb-name" colspan="2"></th>
-                            </tr>
-                            <tr>
-                                <td>Routesetter</td>
-                                <td id="climb-routesetter"></td>
-                            </tr>
-                            <tr>
-                                <td>Set On</td>
-                                <td><time id="climb-set-on"></time></td>
-                            </tr>
-                            <tr>
-                                <td>Actual Grade</td>
-                                <td id="climb-actual-grade"></td>
-                            </tr>
-                            <tr>
-                                <td>Community Grade</td>
-                                <td id="climb-community-grade"></td>
-                            </tr>
-                            <tr>
-                                <td>Ascents</td>
-                                <td id="climb-ascents"></td>
-                            </tr>
-                        </table>
-                        <button id="edit-climb-button" class="button" type="button">Edit Climb</button>
+                    <div id="climb-details" class="climb-card" hidden>
+                        <div class="climb-card-heading">
+                            <h2 id="climb-name"></h2>
+                            <p class="ascent-badge"><span id="climb-ascents"></span> Ascents</p>
+                        </div>
+                        <p>Routesetter <span id="climb-routesetter"></span></p>
+                        <p>Set On <time id="climb-set-on"></time></p>
+                        <p>Actual Grade <span id="climb-actual-grade"></span></p>
+                        <p>Community Grade <span id="climb-community-grade"></span></p>
+                        <div class="button-row">
+                            <button id="log-ascent-button" class="button outline" type="button">Log Ascent</button>
+                            <button id="edit-climb-button" class="button outline" type="button" hidden>Edit Climb</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -65,7 +51,6 @@
         <section class="wall">
             <div class="heading-row">
                 <h2>Recent Ascents</h2>
-                <button id="log-ascent-button" class="button" type="button">Log Ascent</button>
             </div>
             <p id="ascents-status">Loading ascents…</p>
             <div id="ascents-table" class="table-scroll" hidden>
@@ -117,6 +102,17 @@
                 Climb Name
                 <input type="text" name="name" maxlength="100" required>
             </label>
+            <fieldset class="color-options">
+                <legend>Color</legend>
+                <label class="color-option"><input type="radio" name="color" value="#f2d230" checked required><span style="background:#f2d230"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#3b6fe0"><span style="background:#3b6fe0"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#e86ab0"><span style="background:#e86ab0"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#f7f7f7"><span style="background:#f7f7f7"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#3cbe55"><span style="background:#3cbe55"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#7a3ec8"><span style="background:#7a3ec8"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#e23b3b"><span style="background:#e23b3b"></span></label>
+                <label class="color-option"><input type="radio" name="color" value="#161616"><span style="background:#161616"></span></label>
+            </fieldset>
             <fieldset id="climb-routesetters" class="routesetter-options">
                 <legend>Routesetters</legend>
             </fieldset>
@@ -149,63 +145,55 @@
         </form>
     </dialog>
 
-    <dialog id="ascent-dialog" class="form-dialog" aria-labelledby="ascent-dialog-title">
+    <dialog id="ascent-dialog" class="form-dialog log-ascent-dialog" aria-labelledby="ascent-dialog-title">
         <form method="dialog">
             <div class="heading-row">
-                <h2 id="ascent-dialog-title">Ascent</h2>
+                <h2 id="ascent-dialog-title">Log Ascent</h2>
                 <button class="close-button" type="button" commandfor="ascent-dialog" command="close" aria-label="Close">&times;</button>
             </div>
-            <label>
-                Climber
-                <select name="member_id" required></select>
-            </label>
-            <label>
-                Climb
-                <select name="climb_id" required></select>
-            </label>
-            <label>
-                Your Grade
-                <select name="ascent_grade" required>
-                    <option>V0</option>
-                    <option>V1</option>
-                    <option>V2</option>
-                    <option>V3</option>
-                    <option>V4</option>
-                    <option>V5</option>
-                    <option>V6</option>
-                    <option>V7</option>
-                    <option>V8</option>
-                    <option>V9</option>
-                    <option>V10</option>
-                </select>
-            </label>
-            <label>
-                Date
-                <input type="date" name="ascent_date" min="2000-01-01" max="2500-12-31" required>
-            </label>
-            <p id="ascent-form-error" class="form-error" role="alert" hidden></p>
-            <div class="button-row">
-                <button class="button" value="save">Save Ascent</button>
-                <button class="button danger" value="delete" formnovalidate data-edit_only>Delete Ascent</button>
+            <div class="log-ascent-layout">
+                <div class="wall-map">
+                    <img src="../static/images/sjsu_srac_wall_map.png" alt="Map of the SRAC wall" width="1011" height="588">
+                    <div id="ascent-markers" class="climb-markers"></div>
+                </div>
+                <div class="log-ascent-fields">
+                    <p id="ascent-climb-name">Click a climb on the map</p>
+                    <input type="hidden" name="climb_id" required>
+                    <label>
+                        Climber
+                        <select name="member_id" required></select>
+                    </label>
+                    <label>
+                        Ascent Date
+                        <input type="date" name="ascent_date" min="2000-01-01" max="2500-12-31" required>
+                    </label>
+                    <label>
+                        Grade
+                        <select name="ascent_grade" required>
+                            <option>V0</option>
+                            <option>V1</option>
+                            <option>V2</option>
+                            <option>V3</option>
+                            <option>V4</option>
+                            <option>V5</option>
+                            <option>V6</option>
+                            <option>V7</option>
+                            <option>V8</option>
+                            <option>V9</option>
+                            <option>V10</option>
+                        </select>
+                    </label>
+                    <p id="ascent-form-error" class="form-error" role="alert" hidden></p>
+                    <div class="button-row">
+                        <button class="button" value="save">Save Ascent</button>
+                        <button class="button danger" value="delete" formnovalidate data-edit_only>Delete Ascent</button>
+                    </div>
+                </div>
             </div>
         </form>
     </dialog>
 
-    <footer class="site-footer">
-        <div class="university">
-            <a href="https://www.sjsu.edu/"><strong>SJSU</strong> San José State University</a>
-            <address>One Washington Square<br>San José, CA 95192</address>
-        </div>
-        <a class="brand" href="index.html">
-            <img src="../static/images/sjsu_climbing_club_icon.png" alt="" width="24" height="24">
-            SJSU Climbing Club
-        </a>
-        <nav>
-            <a href="https://forms.gle/iHCjSw2qTzLk23z66">Join the Club!</a>
-            <a href="https://www.instagram.com/sjsuclimbs">Instagram</a>
-            <a href="https://discord.gg/u7mbn9Cm">Discord</a>
-        </nav>
-    </footer>
+    {% include "footer.html" %}
     <script src="../static/js/wall-map.js"></script>
     <script src="../static/js/ascents.js"></script>
     <script src="../static/js/clerk-config.js"></script>

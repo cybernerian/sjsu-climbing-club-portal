@@ -24,6 +24,7 @@ let climbBeingEdited = null;
 // Where a new climb goes, as percentages of the wall map's width and height.
 let newClimbPosition = null;
 let isPlacingClimb = false;
+let canEditClimbs = false;
 
 async function requestJson(url, options) {
     const response = await fetch(url, options);
@@ -67,6 +68,9 @@ function createMarker(climb) {
     marker.dataset.climb_id = climb.climb_id;
     marker.style.left = `${climb.x_position}%`;
     marker.style.top = `${climb.y_position}%`;
+    if (climb.color) {
+        marker.style.background = climb.color;
+    }
     marker.setAttribute("aria-label", climb.name);
     marker.setAttribute("aria-pressed", "false");
     marker.addEventListener("click", () => showClimb(climb));
@@ -86,11 +90,23 @@ function renderClimbs() {
     }
 }
 
-function sendJson(url, method, body) {
+async function sendJson(url, method, body) {
+    const headers = {
+        "Content-Type": "application/json",
+        ...(window.authHeaders ? await window.authHeaders() : {}),
+    };
     return requestJson(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(body),
+    });
+}
+
+function applyClimbPermissions() {
+    document.getElementById("new-climb-button").hidden = !canEditClimbs;
+    document.getElementById("edit-climb-button").hidden = !canEditClimbs;
+    pastClimbRows.querySelectorAll("button").forEach((button) => {
+        button.hidden = !canEditClimbs;
     });
 }
 
@@ -140,6 +156,7 @@ function renderPastClimbs(pastClimbs) {
     pastClimbs.sort((first, second) => second.end_date.localeCompare(first.end_date));
     pastClimbRows.replaceChildren(...pastClimbs.map(createPastClimbRow));
     pastClimbsSection.hidden = pastClimbs.length === 0;
+    applyClimbPermissions();
 }
 
 async function loadClimbs() {
@@ -188,6 +205,9 @@ function openClimbDialog(climb) {
         climbForm.elements.name.value = climb.name;
         climbForm.elements.grade.value = climb.grade;
         climbForm.elements.begin_date.value = climb.begin_date;
+        if (climb.color) {
+            climbForm.elements.color.value = climb.color;
+        }
         routesetterCheckboxes().forEach((checkbox) => {
             checkbox.checked = climb.routesetter_ids.includes(Number(checkbox.value));
         });
@@ -208,6 +228,7 @@ async function saveClimb(endDate) {
         end_date: endDate,
         x_position: position.x_position,
         y_position: position.y_position,
+        color: climbForm.elements.color.value,
         routesetter_ids: [...routesetterCheckboxes()]
             .filter((checkbox) => checkbox.checked)
             .map((checkbox) => Number(checkbox.value)),
@@ -222,7 +243,8 @@ async function saveClimb(endDate) {
 
 async function runClimbAction(action) {
     if (action === "delete") {
-        await requestJson(`/api/climbs/${climbBeingEdited.climb_id}`, { method: "DELETE" });
+        const headers = window.authHeaders ? await window.authHeaders() : {};
+        await requestJson(`/api/climbs/${climbBeingEdited.climb_id}`, { method: "DELETE", headers });
         return null;
     }
     if (action === "archive") {
@@ -276,6 +298,11 @@ newClimbButton.addEventListener("click", () => setPlacingClimb(!isPlacingClimb))
 wallMap.addEventListener("click", placeNewClimb);
 document.getElementById("edit-climb-button").addEventListener("click", () => {
     openClimbDialog(climbsOnWall.find((climb) => climb.climb_id === selectedClimbId));
+});
+
+document.addEventListener("auth-ready", () => {
+    canEditClimbs = window.currentAccount?.isRoutesetter === true;
+    applyClimbPermissions();
 });
 
 loadClimbs();

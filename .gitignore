@@ -12,6 +12,9 @@ env/
 # Secrets: MySQL credentials, Flask secret key
 .env
 
+# Photos uploaded for events, officers, and routesetters
+static/uploads/
+
 # Flask
 instance/
 .webassets-cache

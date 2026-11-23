@@ -1,13 +1,23 @@
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
-from db import get_connection
+from clerk_auth import clerk_identity
 from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 from flask.json.provider import DefaultJSONProvider
+from database.accounts import ensure_member
 from database.ascents import add_ascent, delete_ascent, get_all_ascents, update_ascent
-from database.climbs import add_climb, delete_climb, get_all_climbs, update_climb
-from database.members import get_all_members
-from database.routesetters import get_all_routesetters
-from mysql.connector import IntegrityError, errorcode
+from database.climbs import CLIMB_COLORS, add_climb, delete_climb, ensure_color_column, get_all_climbs, update_climb
+from database.events import add_event, delete_event, get_all_events, update_event
+from database.images import ensure_image_columns, image_url_for, remove_image, row_exists, store_image
+from database.members import add_member, delete_member, get_all_members, update_member
+from database.officers import add_officer, delete_officer, get_all_officers, update_officer
+from database.routesetters import (
+    add_routesetter,
+    delete_routesetter,
+    get_all_routesetters,
+    update_routesetter,
+)
+from mysql.connector import DataError, IntegrityError, errorcode
 
 
 class IsoDateJSONProvider(DefaultJSONProvider):
@@ -20,14 +30,21 @@ class IsoDateJSONProvider(DefaultJSONProvider):
         Flask's default turns dates into HTTP-date text like
         "Tue, 20 Oct 2026 00:00:00 GMT"; this keeps them as ISO 8601.
         """
+        if isinstance(value, datetime):
+            return value.isoformat(timespec="minutes")
         if isinstance(value, date):
             return value.isoformat()
+        if isinstance(value, Decimal):
+            return format(value, "f")
         return DefaultJSONProvider.default(value)
 
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder=None)
 app.json = IsoDateJSONProvider(app)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+ensure_image_columns()
+ensure_color_column()
 
 CLIMB_FIELDS: tuple[str, ...] = (
     "name",
@@ -36,6 +53,7 @@ CLIMB_FIELDS: tuple[str, ...] = (
     "end_date",
     "x_position",
     "y_position",
+    "color",
     "routesetter_ids",
 )
 ASCENT_FIELDS: tuple[str, ...] = ("member_id", "climb_id", "ascent_date", "ascent_grade")
@@ -51,17 +69,173 @@ PAGES = {
 }
 
 
-def is_officer(user_id=None):
-    """Return whether this account can manage the club.
+MEMBER_FIELDS: tuple[str, ...] = (
+    "sjsu_id",
+    "discord_name",
+    "school_year",
+    "first_name",
+    "last_name",
+    "email",
+    "join_date",
+)
+EVENT_FIELDS: tuple[str, ...] = (
+    "event_name",
+    "event_date",
+    "location",
+    "description",
+    "price",
+)
+OFFICER_FIELDS: tuple[str, ...] = ("member_id", "position")
+ROUTESETTER_FIELDS: tuple[str, ...] = ("member_id", "routesetting_name")
+SCHOOL_YEARS: frozenset[str] = frozenset({
+    "Freshman",
+    "Sophomore",
+    "Junior",
+    "Senior",
+    "Graduate",
+    "Other",
+})
 
-    Officer roles are not stored yet, so every account is treated as an officer.
+
+def session_token() -> str:
+    """Return the Clerk session token sent by the browser.
+
+    Same-origin pages also carry it in the __session cookie. The Authorization
+    header is the copy the page script attaches when that cookie is missing.
     """
-    return True
+    header = request.headers.get("Authorization", "")
+    if header.startswith("Bearer "):
+        token = header.removeprefix("Bearer ").strip()
+        if token:
+            return token
+    return request.cookies.get("__session", "")
+
+
+def reported_profile() -> dict[str, str]:
+    """Name and email the browser read from the signed-in Clerk user.
+
+    The account request sends these in JSON. Later requests, such as the club
+    lists, send the same values as headers along with the session token.
+    """
+    body = request.get_json(silent=True) or {}
+    headers = {
+        "userId": "X-Clerk-User-Id",
+        "email": "X-Clerk-Email",
+        "firstName": "X-Clerk-First-Name",
+        "lastName": "X-Clerk-Last-Name",
+    }
+    profile = {}
+    for field, header in headers.items():
+        value = body.get(field)
+        if not isinstance(value, str) or not value.strip():
+            value = request.headers.get(header, "")
+        profile[field] = value.strip() if isinstance(value, str) else ""
+    return profile
+
+
+def current_account() -> dict[str, object] | None:
+    """Match the signed-in Clerk user to a member, creating that member on first sign-in.
+
+    Officer and routesetter permissions still come from those tables. Until the
+    Officers table has anyone, a signed-in member can open club management
+    so the first officer can be assigned.
+    """
+    token = session_token()
+    identity = clerk_identity(token)
+    if identity is None:
+        return None
+
+    reported = reported_profile()
+    same_user = reported["userId"] == identity["user_id"]
+    email = identity["email"] or (reported["email"] if same_user else "")
+    if "@" not in email:
+        return None
+
+    first_name = reported["firstName"] if same_user else ""
+    last_name = reported["lastName"] if same_user else ""
+    account = ensure_member(email, first_name, last_name)
+    if account is None:
+        return None
+
+    is_officer = bool(account["is_officer"]) or account["officer_count"] == 0
+    return {
+        "signed_in": True,
+        "email": account["email"],
+        "member_id": account["member_id"],
+        "first_name": account["first_name"],
+        "last_name": account["last_name"],
+        "is_officer": is_officer,
+        "is_routesetter": bool(account["is_routesetter"]),
+    }
+
+
+def account_response(account: dict[str, object] | None) -> Response:
+    """The shape the header and club page read."""
+    if account is None:
+        return jsonify(
+            signedIn=False,
+            email=None,
+            memberId=None,
+            name=None,
+            isOfficer=False,
+            isRoutesetter=False,
+        )
+    name = None
+    if account["first_name"] and account["last_name"]:
+        name = f"{account['first_name']} {account['last_name']}"
+    return jsonify(
+        signedIn=True,
+        email=account["email"],
+        memberId=account["member_id"],
+        name=name,
+        isOfficer=account["is_officer"],
+        isRoutesetter=account["is_routesetter"],
+    )
+
+
+def require_role(role: str) -> dict[str, object]:
+    """Stop the request unless the signed-in member has this permission."""
+    account = current_account()
+    if account is None or not account["signed_in"]:
+        abort(error_response("Sign in to continue.", 401))
+    if not account[role]:
+        message = "Officer access is required." if role == "is_officer" else "Routesetter access is required."
+        abort(error_response(message, 403))
+    return account
+
+
+def blank_to_none(value: object) -> object:
+    """Store an empty optional field as NULL so unique columns allow more than one."""
+    if isinstance(value, str) and value.strip() == "":
+        return None
+    return value
+
+
+def integrity_message(error: IntegrityError | DataError) -> str:
+    """Turn a constraint failure into a sentence the form can show."""
+    if error.errno == errorcode.ER_DUP_ENTRY:
+        return "That email, SJSU ID, or Discord name is already in use."
+    if error.errno == errorcode.ER_NO_REFERENCED_ROW_2:
+        return "That member does not exist."
+    if error.errno in (errorcode.ER_WARN_DATA_OUT_OF_RANGE, errorcode.ER_DATA_OUT_OF_RANGE):
+        return "Price must be from $0.00 to $9.99."
+    return "Could not save that change."
+
+
+@app.get("/api/account")
+@app.post("/api/account")
+def account_status():
+    """Who is signed in, which member that login belongs to, and their roles.
+
+    The first sign-in creates the member. Later sign-ins use that same record.
+    """
+    return account_response(current_account())
 
 
 @app.get("/api/officer")
 def officer_status():
-    return jsonify(isOfficer=is_officer())
+    account = current_account()
+    return jsonify(isOfficer=bool(account and account["is_officer"]))
 
 
 def error_response(message: str, status_code: int) -> Response:
@@ -92,8 +266,12 @@ def list_climbs() -> Response:
 @app.post("/api/climbs")
 def create_climb() -> Response | tuple[Response, int]:
     """Add a climb from the JSON body and return its new ID."""
+    require_role("is_routesetter")
+    fields = read_json_fields(CLIMB_FIELDS)
+    if fields["color"] not in CLIMB_COLORS:
+        return error_response("Choose a hold color.", 400)
     try:
-        climb_id = add_climb(**read_json_fields(CLIMB_FIELDS))
+        climb_id = add_climb(**fields)
     except ValueError as error:
         return error_response(str(error), 400)
 
@@ -103,8 +281,14 @@ def create_climb() -> Response | tuple[Response, int]:
 @app.put("/api/climbs/<int:climb_id>")
 def edit_climb(climb_id: int) -> Response:
     """Replace a climb's fields and routesetters with the JSON body."""
+    require_role("is_routesetter")
+    fields = read_json_fields(CLIMB_FIELDS)
+    if not fields["color"]:
+        fields["color"] = "#3cbe55"
+    if fields["color"] not in CLIMB_COLORS:
+        return error_response("Choose a hold color.", 400)
     try:
-        update_climb(climb_id, **read_json_fields(CLIMB_FIELDS))
+        update_climb(climb_id, **fields)
     except ValueError as error:
         return error_response(str(error), 400)
 
@@ -114,6 +298,7 @@ def edit_climb(climb_id: int) -> Response:
 @app.delete("/api/climbs/<int:climb_id>")
 def remove_climb(climb_id: int) -> Response | tuple[str, int]:
     """Delete a climb; its logged ascents are deleted with it."""
+    require_role("is_routesetter")
     if delete_climb(climb_id) == 0:
         return error_response("Climb does not exist.", 404)
     return "", 204
@@ -121,15 +306,42 @@ def remove_climb(climb_id: int) -> Response | tuple[str, int]:
 
 @app.get("/api/routesetters")
 def list_routesetters() -> Response:
-    """List routesetters for the climb form, without member emails, since this route is public."""
+    """List routesetters for the climb form and home page, without member emails."""
     routesetters = [
         {
             "routesetter_id": routesetter["routesetter_id"],
-            "name": f"{routesetter['first_name']} {routesetter['last_name']}",
+            "name": routesetter["routesetting_name"],
+            "image_url": image_url_for(
+                "routesetters",
+                routesetter["routesetter_id"],
+                routesetter.get("image_path"),
+            ),
         }
         for routesetter in get_all_routesetters()
     ]
     return jsonify(routesetters)
+
+
+@app.get("/api/events")
+def list_events() -> Response:
+    """List events for the home page."""
+    events = [
+        with_image_url(event, "events", "event_id")
+        for event in get_all_events()
+    ]
+    return jsonify(events)
+
+
+@app.get("/api/officers")
+def list_officers() -> Response:
+    """List officers for the home page, without member emails."""
+    officers = []
+    for officer in get_all_officers():
+        record = with_image_url(officer, "officers", "officer_id")
+        record.pop("email", None)
+        record.pop("member_id", None)
+        officers.append(record)
+    return jsonify(officers)
 
 
 @app.get("/api/members")
@@ -185,6 +397,243 @@ def remove_ascent(member_id: int, climb_id: int) -> Response | tuple[str, int]:
     if delete_ascent(member_id, climb_id) == 0:
         return error_response("Ascent does not exist.", 404)
     return "", 204
+
+
+def with_image_url(row: dict, kind: str, id_field: str) -> dict:
+    """Replace the stored path with the public photo URL."""
+    record = {key: value for key, value in row.items() if key != "image_path"}
+    record["image_url"] = image_url_for(kind, row[id_field], row.get("image_path"))
+    return record
+
+
+def save_club_image(kind: str, row_id: int) -> Response:
+    """Store the uploaded photo for one club record."""
+    require_role("is_officer")
+    uploaded = request.files.get("image")
+    if uploaded is None or not uploaded.filename:
+        return error_response("Choose an image to upload.", 400)
+    if not row_exists(kind, row_id):
+        return error_response("That record does not exist.", 404)
+    try:
+        image_url = store_image(kind, row_id, uploaded.read())
+    except ValueError as error:
+        return error_response(str(error), 400)
+    return jsonify(image_url=image_url)
+
+
+def saved_or_missing(rowcount: int, message: str) -> Response | None:
+    """404 when an update or delete did not match a row."""
+    if rowcount == 0:
+        return error_response(message, 404)
+    return None
+
+
+@app.get("/api/club/members")
+def list_club_members() -> Response:
+    """Full member records for the club page. Names-only stays on /api/members."""
+    require_role("is_officer")
+    return jsonify(get_all_members())
+
+
+@app.post("/api/club/members")
+def create_member() -> Response | tuple[Response, int]:
+    """Add a member. Their email is what a later Clerk login matches."""
+    require_role("is_officer")
+    fields = read_json_fields(MEMBER_FIELDS)
+    if fields["school_year"] not in SCHOOL_YEARS:
+        return error_response("Choose a school year from the list.", 400)
+    fields["discord_name"] = blank_to_none(fields["discord_name"])
+    try:
+        member_id = add_member(**fields)
+    except (IntegrityError, DataError) as error:
+        return error_response(integrity_message(error), 409)
+    return jsonify(member_id=member_id), 201
+
+
+@app.put("/api/club/members/<int:member_id>")
+def edit_member(member_id: int) -> Response:
+    """Replace a member's record, including the email their login matches."""
+    require_role("is_officer")
+    fields = read_json_fields(MEMBER_FIELDS)
+    if fields["school_year"] not in SCHOOL_YEARS:
+        return error_response("Choose a school year from the list.", 400)
+    fields["discord_name"] = blank_to_none(fields["discord_name"])
+    try:
+        rowcount = update_member(member_id, **fields)
+    except (IntegrityError, DataError) as error:
+        return error_response(integrity_message(error), 409)
+    missing = saved_or_missing(rowcount, "Member does not exist.")
+    if missing:
+        return missing
+    return jsonify(member_id=member_id)
+
+
+@app.delete("/api/club/members/<int:member_id>")
+def remove_member(member_id: int) -> Response | tuple[str, int]:
+    """Delete a member. Their ascents, officer role, and routesetter role go with them."""
+    require_role("is_officer")
+    if delete_member(member_id) == 0:
+        return error_response("Member does not exist.", 404)
+    return "", 204
+
+
+@app.get("/api/club/events")
+def list_club_events() -> Response:
+    require_role("is_officer")
+    return jsonify([with_image_url(event, "events", "event_id") for event in get_all_events()])
+
+
+@app.post("/api/club/events")
+def create_event() -> Response | tuple[Response, int]:
+    require_role("is_officer")
+    try:
+        event_id = add_event(**read_json_fields(EVENT_FIELDS))
+    except (IntegrityError, DataError) as error:
+        return error_response(integrity_message(error), 400)
+    return jsonify(event_id=event_id), 201
+
+
+@app.put("/api/club/events/<int:event_id>")
+def edit_event(event_id: int) -> Response:
+    require_role("is_officer")
+    try:
+        rowcount = update_event(event_id, **read_json_fields(EVENT_FIELDS))
+    except (IntegrityError, DataError) as error:
+        return error_response(integrity_message(error), 400)
+    missing = saved_or_missing(rowcount, "Event does not exist.")
+    if missing:
+        return missing
+    return jsonify(event_id=event_id)
+
+
+@app.delete("/api/club/events/<int:event_id>")
+def remove_event(event_id: int) -> Response | tuple[str, int]:
+    require_role("is_officer")
+    if delete_event(event_id) == 0:
+        return error_response("Event does not exist.", 404)
+    remove_image("events", event_id)
+    return "", 204
+
+
+@app.post("/api/club/events/<int:event_id>/image")
+def upload_event_image(event_id: int) -> Response:
+    return save_club_image("events", event_id)
+
+
+@app.get("/api/club/officers")
+def list_club_officers() -> Response:
+    require_role("is_officer")
+    return jsonify([with_image_url(officer, "officers", "officer_id") for officer in get_all_officers()])
+
+
+@app.post("/api/club/officers")
+def create_officer() -> Response | tuple[Response, int]:
+    require_role("is_officer")
+    fields = read_json_fields(OFFICER_FIELDS)
+    fields["position"] = str(fields["position"]).strip()
+    if not fields["position"]:
+        return error_response("Enter a position.", 400)
+    try:
+        officer_id = add_officer(**fields)
+    except DataError:
+        return error_response(
+            "The database still only accepts President, Vice President, Treasurer, Events Team, or Marketing Team.",
+            400,
+        )
+    except IntegrityError as error:
+        return error_response(integrity_message(error), 400)
+    return jsonify(officer_id=officer_id), 201
+
+
+@app.put("/api/club/officers/<int:officer_id>")
+def edit_officer(officer_id: int) -> Response:
+    require_role("is_officer")
+    fields = read_json_fields(OFFICER_FIELDS)
+    fields["position"] = str(fields["position"]).strip()
+    if not fields["position"]:
+        return error_response("Enter a position.", 400)
+    try:
+        rowcount = update_officer(officer_id, **fields)
+    except DataError:
+        return error_response(
+            "The database still only accepts President, Vice President, Treasurer, Events Team, or Marketing Team.",
+            400,
+        )
+    except IntegrityError as error:
+        return error_response(integrity_message(error), 400)
+    missing = saved_or_missing(rowcount, "Officer does not exist.")
+    if missing:
+        return missing
+    return jsonify(officer_id=officer_id)
+
+
+@app.delete("/api/club/officers/<int:officer_id>")
+def remove_officer(officer_id: int) -> Response | tuple[str, int]:
+    require_role("is_officer")
+    if delete_officer(officer_id) == 0:
+        return error_response("Officer does not exist.", 404)
+    remove_image("officers", officer_id)
+    return "", 204
+
+
+@app.post("/api/club/officers/<int:officer_id>/image")
+def upload_officer_image(officer_id: int) -> Response:
+    return save_club_image("officers", officer_id)
+
+
+@app.get("/api/club/routesetters")
+def list_club_routesetters() -> Response:
+    require_role("is_officer")
+    return jsonify([
+        with_image_url(routesetter, "routesetters", "routesetter_id")
+        for routesetter in get_all_routesetters()
+    ])
+
+
+@app.post("/api/club/routesetters")
+def create_routesetter() -> Response | tuple[Response, int]:
+    require_role("is_officer")
+    try:
+        routesetter_id = add_routesetter(**read_json_fields(ROUTESETTER_FIELDS))
+    except IntegrityError as error:
+        return error_response(integrity_message(error), 400)
+    return jsonify(routesetter_id=routesetter_id), 201
+
+
+@app.put("/api/club/routesetters/<int:routesetter_id>")
+def edit_routesetter(routesetter_id: int) -> Response:
+    require_role("is_officer")
+    try:
+        rowcount = update_routesetter(routesetter_id, **read_json_fields(ROUTESETTER_FIELDS))
+    except IntegrityError as error:
+        return error_response(integrity_message(error), 400)
+    missing = saved_or_missing(rowcount, "Routesetter does not exist.")
+    if missing:
+        return missing
+    return jsonify(routesetter_id=routesetter_id)
+
+
+@app.delete("/api/club/routesetters/<int:routesetter_id>")
+def remove_routesetter(routesetter_id: int) -> Response | tuple[str, int]:
+    require_role("is_officer")
+    try:
+        rowcount = delete_routesetter(routesetter_id)
+    except ValueError as error:
+        return error_response(str(error), 400)
+    if rowcount == 0:
+        return error_response("Routesetter does not exist.", 404)
+    remove_image("routesetters", routesetter_id)
+    return "", 204
+
+
+@app.post("/api/club/routesetters/<int:routesetter_id>/image")
+def upload_routesetter_image(routesetter_id: int) -> Response:
+    return save_club_image("routesetters", routesetter_id)
+
+
+@app.errorhandler(413)
+def uploaded_file_too_large(_error: Exception) -> Response:
+    return error_response("Image must be 5 MB or smaller.", 413)
 
 
 @app.get("/")
