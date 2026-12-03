@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 from db import get_connection
 
 
@@ -25,6 +27,41 @@ def get_all_members():
     finally:
         cursor.close()
         connection.close()
+
+
+def search_members_by_name(name_text: str) -> list[dict[str, Any]]:
+    """Return members whose full name contains the text, sorted by last name.
+
+    Args:
+        name_text: Part of a name, such as "isa" or "Isaiah Cas". Matching
+            ignores case because the table's collation is case-insensitive.
+    """
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                member_id,
+                sjsu_id,
+                discord_name,
+                school_year,
+                first_name,
+                last_name,
+                email,
+                join_date
+            FROM Members
+            WHERE CONCAT(first_name, ' ', last_name) LIKE %s
+            ORDER BY last_name, first_name
+        """, (f"%{name_text}%",))
+
+        # Any: mysql-connector types dictionary rows as tuples or dicts of any column type.
+        return cast(list[dict[str, Any]], cursor.fetchall())
+
+    finally:
+        cursor.close()
+        connection.close()
+
 
 def add_member(
     sjsu_id,

@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS Events (
 CREATE TABLE IF NOT EXISTS Officers (
     officer_id INT AUTO_INCREMENT PRIMARY KEY,
     member_id INT NOT NULL,
-    position VARCHAR(100) NOT NULL,
+    position ENUM('President', 'Vice President', 'Treasurer', 'Events Team', 'Marketing Team') NOT NULL,
     image_path VARCHAR(255),
     FOREIGN KEY (member_id) REFERENCES Members(member_id) ON DELETE CASCADE
 );

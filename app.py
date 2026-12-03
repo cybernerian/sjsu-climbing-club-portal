@@ -9,7 +9,13 @@ from database.ascents import add_ascent, delete_ascent, get_all_ascents, update_
 from database.climbs import CLIMB_COLORS, add_climb, delete_climb, ensure_color_column, get_all_climbs, update_climb
 from database.events import add_event, delete_event, get_all_events, update_event
 from database.images import ensure_image_columns, image_url_for, remove_image, row_exists, store_image
-from database.members import add_member, delete_member, get_all_members, update_member
+from database.members import (
+    add_member,
+    delete_member,
+    get_all_members,
+    search_members_by_name,
+    update_member,
+)
 from database.officers import add_officer, delete_officer, get_all_officers, update_officer
 from database.routesetters import (
     add_routesetter,
@@ -87,6 +93,15 @@ EVENT_FIELDS: tuple[str, ...] = (
 )
 OFFICER_FIELDS: tuple[str, ...] = ("member_id", "position")
 ROUTESETTER_FIELDS: tuple[str, ...] = ("member_id", "routesetting_name")
+# Must match the Officers.position ENUM in schema.sql. The live database isn't in strict mode,
+# so it would silently store any other value as an empty string.
+OFFICER_POSITIONS: frozenset[str] = frozenset({
+    "President",
+    "Vice President",
+    "Treasurer",
+    "Events Team",
+    "Marketing Team",
+})
 SCHOOL_YEARS: frozenset[str] = frozenset({
     "Freshman",
     "Sophomore",
@@ -114,23 +129,17 @@ def session_token() -> str:
 def reported_profile() -> dict[str, str]:
     """Name and email the browser read from the signed-in Clerk user.
 
-    The account request sends these in JSON. Later requests, such as the club
-    lists, send the same values as headers along with the session token.
+    Every request sends these as X-Clerk-* headers along with the session token.
+    They are never read from the JSON body, because club forms send the email
+    of the member being saved there, which would be mistaken for the user's.
     """
-    body = request.get_json(silent=True) or {}
     headers = {
         "userId": "X-Clerk-User-Id",
         "email": "X-Clerk-Email",
         "firstName": "X-Clerk-First-Name",
         "lastName": "X-Clerk-Last-Name",
     }
-    profile = {}
-    for field, header in headers.items():
-        value = body.get(field)
-        if not isinstance(value, str) or not value.strip():
-            value = request.headers.get(header, "")
-        profile[field] = value.strip() if isinstance(value, str) else ""
-    return profile
+    return {field: request.headers.get(header, "").strip() for field, header in headers.items()}
 
 
 def current_account() -> dict[str, object] | None:
@@ -430,8 +439,14 @@ def saved_or_missing(rowcount: int, message: str) -> Response | None:
 
 @app.get("/api/club/members")
 def list_club_members() -> Response:
-    """Full member records for the club page. Names-only stays on /api/members."""
+    """Full member records for the club page. Names-only stays on /api/members.
+
+    With ?search=text, only members whose full name contains that text.
+    """
     require_role("is_officer")
+    search_text = request.args.get("search", "").strip()
+    if search_text:
+        return jsonify(search_members_by_name(search_text))
     return jsonify(get_all_members())
 
 
@@ -530,16 +545,10 @@ def list_club_officers() -> Response:
 def create_officer() -> Response | tuple[Response, int]:
     require_role("is_officer")
     fields = read_json_fields(OFFICER_FIELDS)
-    fields["position"] = str(fields["position"]).strip()
-    if not fields["position"]:
-        return error_response("Enter a position.", 400)
+    if fields["position"] not in OFFICER_POSITIONS:
+        return error_response("Choose a position from the list.", 400)
     try:
         officer_id = add_officer(**fields)
-    except DataError:
-        return error_response(
-            "The database still only accepts President, Vice President, Treasurer, Events Team, or Marketing Team.",
-            400,
-        )
     except IntegrityError as error:
         return error_response(integrity_message(error), 400)
     return jsonify(officer_id=officer_id), 201
@@ -549,16 +558,10 @@ def create_officer() -> Response | tuple[Response, int]:
 def edit_officer(officer_id: int) -> Response:
     require_role("is_officer")
     fields = read_json_fields(OFFICER_FIELDS)
-    fields["position"] = str(fields["position"]).strip()
-    if not fields["position"]:
-        return error_response("Enter a position.", 400)
+    if fields["position"] not in OFFICER_POSITIONS:
+        return error_response("Choose a position from the list.", 400)
     try:
         rowcount = update_officer(officer_id, **fields)
-    except DataError:
-        return error_response(
-            "The database still only accepts President, Vice President, Treasurer, Events Team, or Marketing Team.",
-            400,
-        )
     except IntegrityError as error:
         return error_response(integrity_message(error), 400)
     missing = saved_or_missing(rowcount, "Officer does not exist.")

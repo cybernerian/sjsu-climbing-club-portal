@@ -95,7 +95,7 @@ function appendCells(row, values) {
     }
 }
 
-function renderMembers(members) {
+function renderMemberRows(members) {
     const rows = members.map((member) => {
         const row = document.createElement("tr");
         row.dataset.member_id = member.member_id;
@@ -118,8 +118,16 @@ function renderMembers(members) {
         return row;
     });
     document.getElementById("member-rows").replaceChildren(...rows);
+}
+
+// Search results only replace the table rows; the officer and routesetter
+// dialogs keep the full member list in their dropdowns.
+function renderMembers(members) {
+    renderMemberRows(members);
     fillMemberSelects(members);
-    filterMembers();
+    if (memberSearch.value.trim()) {
+        searchMembers().catch(showSearchError);
+    }
 }
 
 function fillMemberSelects(members) {
@@ -186,15 +194,31 @@ function renderRoutesetters(routesetters) {
     document.getElementById("routesetter-rows").replaceChildren(...rows);
 }
 
-function filterMembers() {
-    const query = memberSearch.value.trim().toLowerCase();
-    document.querySelectorAll("#member-table tr[data-email]").forEach((row) => {
-        const name = `${row.dataset.first_name} ${row.dataset.last_name}`.toLowerCase();
-        row.hidden = query !== "" && !name.includes(query) && !row.dataset.email.toLowerCase().includes(query);
-    });
+let latestMemberSearch = 0;
+let memberSearchTimer = null;
+
+// The server runs the search as a SQL query (WHERE full name LIKE '%text%').
+async function searchMembers() {
+    const searchNumber = ++latestMemberSearch;
+    const searchText = memberSearch.value.trim();
+    const url = searchText ? `/api/club/members?search=${encodeURIComponent(searchText)}` : "/api/club/members";
+    const members = await clubRequest(url);
+    // Replies can arrive out of order while typing; only show the newest search.
+    if (searchNumber === latestMemberSearch) {
+        renderMemberRows(members);
+    }
 }
 
-memberSearch.addEventListener("input", filterMembers);
+function showSearchError(error) {
+    clubStatus.hidden = false;
+    clubStatus.textContent = `Could not search members: ${error.message}`;
+}
+
+memberSearch.addEventListener("input", () => {
+    clearTimeout(memberSearchTimer);
+    // Wait for a pause in typing so each keystroke doesn't send its own query.
+    memberSearchTimer = setTimeout(() => searchMembers().catch(showSearchError), 250);
+});
 
 async function clubRequest(url, options = {}) {
     const headers = { ...(window.authHeaders ? await window.authHeaders() : {}), ...options.headers };
