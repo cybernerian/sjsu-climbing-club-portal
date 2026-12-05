@@ -8,7 +8,7 @@ from pathlib import Path
 import jwt
 from jwt import PyJWKClient
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 EMAIL_CLAIMS = ("email", "primary_email_address", "email_address")
 
 

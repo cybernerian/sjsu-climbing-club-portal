@@ -3,8 +3,8 @@ from datetime import date
 
 from mysql.connector import IntegrityError
 
-from database.members import add_member
-from db import get_connection
+from src.queries.members import add_member
+from src.connection import get_connection
 
 
 def get_account_by_email(email):

@@ -1,5 +1,5 @@
-from database.images import image_column_sql
-from db import get_connection
+from src.queries.images import image_column_sql
+from src.connection import get_connection
 
 
 def get_all_routesetters():

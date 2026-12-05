@@ -1,6 +1,6 @@
 from typing import Any, cast
 
-from db import get_connection
+from src.connection import get_connection
 
 
 def get_all_members():

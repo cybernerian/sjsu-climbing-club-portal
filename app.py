@@ -1,23 +1,23 @@
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from clerk_auth import clerk_identity
+from src.clerk_auth import clerk_identity
 from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 from flask.json.provider import DefaultJSONProvider
-from database.accounts import ensure_member
-from database.ascents import add_ascent, delete_ascent, get_all_ascents, update_ascent
-from database.climbs import CLIMB_COLORS, add_climb, delete_climb, ensure_color_column, get_all_climbs, update_climb
-from database.events import add_event, delete_event, get_all_events, update_event
-from database.images import ensure_image_columns, image_url_for, remove_image, row_exists, store_image
-from database.members import (
+from src.queries.accounts import ensure_member
+from src.queries.ascents import add_ascent, delete_ascent, get_all_ascents, update_ascent
+from src.queries.climbs import CLIMB_COLORS, add_climb, delete_climb, ensure_color_column, get_all_climbs, update_climb
+from src.queries.events import add_event, delete_event, get_all_events, update_event
+from src.queries.images import ensure_image_columns, image_url_for, remove_image, row_exists, store_image
+from src.queries.members import (
     add_member,
     delete_member,
     get_all_members,
     search_members_by_name,
     update_member,
 )
-from database.officers import add_officer, delete_officer, get_all_officers, update_officer
-from database.routesetters import (
+from src.queries.officers import add_officer, delete_officer, get_all_officers, update_officer
+from src.queries.routesetters import (
     add_routesetter,
     delete_routesetter,
     get_all_routesetters,
@@ -93,7 +93,7 @@ EVENT_FIELDS: tuple[str, ...] = (
 )
 OFFICER_FIELDS: tuple[str, ...] = ("member_id", "position")
 ROUTESETTER_FIELDS: tuple[str, ...] = ("member_id", "routesetting_name")
-# Must match the Officers.position ENUM in schema.sql. The live database isn't in strict mode,
+# Must match the Officers.position ENUM in db/create_schema.sql. The live database isn't in strict mode,
 # so it would silently store any other value as an empty string.
 OFFICER_POSITIONS: frozenset[str] = frozenset({
     "President",

@@ -8,9 +8,9 @@ from pathlib import Path
 
 from mysql.connector import Error
 
-from db import get_connection
+from src.connection import get_connection
 
-UPLOADS = Path(__file__).resolve().parent.parent / "static" / "uploads"
+UPLOADS = Path(__file__).resolve().parents[2] / "static" / "uploads"
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 TABLES = {
     "events": ("Events", "event_id"),

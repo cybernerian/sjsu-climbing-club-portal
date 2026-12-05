@@ -6,7 +6,7 @@ from typing import Any, TypedDict, cast
 
 from mysql.connector import Error
 
-from db import get_connection
+from src.connection import get_connection
 
 # The hold colors used on the original wall map.
 CLIMB_COLORS: frozenset[str] = frozenset({
@@ -19,7 +19,7 @@ CLIMB_COLORS: frozenset[str] = frozenset({
     "#e23b3b",
     "#161616",
 })
-COLOR_FILE = Path(__file__).resolve().parent.parent / "instance" / "climb_colors.json"
+COLOR_FILE = Path(__file__).resolve().parents[2] / "instance" / "climb_colors.json"
 # Duplicate column, or ALTER denied to the application user.
 _SKIPPED_ALTER = {1060, 1142}
 _has_color_column = False

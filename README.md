@@ -1,10 +1,73 @@
-# sjsu-climbing-club-portal
-Website for the SJSU Climbing Club
+# SJSU Climbing Club Portal
 
-From the project root, run `python app.py` and open `http://localhost:8000/templates/login.html`.
+A website for the SJSU Climbing Club, backed by a MySQL database. Visitors can see upcoming events, officers, and routesetters. Members can log the climbs they complete on the SRAC wall. Routesetters add and archive climbs on an interactive wall map, and officers manage members, events, officers, and routesetters.
 
-## Accounts
+Built with Python, Flask, and MySQL.
 
-Sign-in uses [Clerk](https://clerk.com). One component handles Google and email sign-up.
+## Dependencies
 
+- Python 3.10 or newer
+- MySQL 8.0 or newer (local, or a hosted server such as Amazon Aurora)
+- The Python packages in `requirements.txt`: Flask, mysql-connector-python, python-dotenv, PyJWT, and cryptography
 
+## How to Install/Run
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/cybernerian/sjsu-climbing-club-portal.git
+cd sjsu-climbing-club-portal
+```
+
+### Install the Python Packages
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Create the Database
+
+Run the two scripts in `db/`, in this order:
+
+```bash
+mysql -u root -p < db/create_schema.sql
+mysql -u root -p < db/initialize_data.sql
+```
+
+`create_schema.sql` creates the `climbing_club` database with all of its tables and constraints. `initialize_data.sql` fills every table with at least 15 sample records. You can also open and run both files in MySQL Workbench or DBeaver.
+
+### Connect to the Database
+
+Create a file named `.env` in the project folder with your MySQL login:
+
+```
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=climbing_club
+```
+
+`.env` is ignored by Git, so the password stays on your computer.
+
+The team's live database runs on Amazon Aurora. To use it instead of a local one, put the Aurora host, username, and password in `.env`. Team members share these privately.
+
+Sign-in uses [Clerk](https://clerk.com), and its public key is already in `static/js/clerk-config.js`, so no other setup is needed.
+
+### Run the App
+
+```bash
+python app.py
+```
+
+Then open http://localhost:8000 and sign in with Google or an email address.
+
+Signing in adds you to the `Members` table. The sample data already has officers, so to manage the club, give your member row officer or routesetter access in MySQL:
+
+```sql
+INSERT INTO Officers (member_id, position)
+SELECT member_id, 'President' FROM Members WHERE email = 'you@example.com';
+```
