@@ -85,7 +85,7 @@ def row_exists(kind: str, row_id: int) -> bool:
 
 def image_url_for(kind: str, row_id: int, image_path: str | None) -> str | None:
     """Public URL for a stored photo, or None when this row has no photo."""
-    if image_path and image_path.startswith(f"uploads/{kind}/"):
+    if image_path and image_path.startswith((f"uploads/{kind}/", "images/")):
         return f"/static/{image_path}"
     folder = UPLOADS / kind
     if not folder.is_dir():

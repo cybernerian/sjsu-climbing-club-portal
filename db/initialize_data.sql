@@ -24,78 +24,78 @@ VALUES
     ('100000015', 'waku_waku', 'Other', 'Anya', 'Forger', 'anya.forger@example.com', '2026-03-02');
 
 INSERT INTO Events
-    (event_name, event_date, location, description, Price)
+    (event_name, event_date, location, description, Price, image_path)
 VALUES
-    ('Fall Kickoff Social', '2025-08-29 18:00', 'SJSU Student Union', 'Meet the officers and sign up for the club.', 0.00),
-    ('Intro to Bouldering', '2025-09-06 17:00', 'Studio Climbing Gym', 'Beginner lesson on footwork and falling safely.', 5.00),
-    ('Castle Rock Day Trip', '2025-09-20 08:00', 'Castle Rock State Park', 'Outdoor bouldering trip. Carpools leave from campus.', 9.99),
-    ('Belay Certification Night', '2025-10-04 18:30', 'Planet Granite San Jose', 'Learn to belay and pass the gym belay test.', 7.50),
-    ('Halloween Costume Climb', '2025-10-31 19:00', 'Studio Climbing Gym', 'Climb in costume. Prizes for the best one.', 0.00),
-    ('Route Setting Workshop', '2025-11-08 16:00', 'Studio Climbing Gym', 'Routesetters show how a climb is planned and set.', 5.00),
-    ('Friendsgiving Potluck', '2025-11-22 18:00', 'SJSU Student Union', 'Bring a dish and hang out after climbing.', 0.00),
-    ('Finals Destress Session', '2025-12-10 19:00', 'Studio Climbing Gym', 'Low-key climbing to take a break from studying.', 0.00),
-    ('Spring Kickoff Social', '2026-01-30 18:00', 'SJSU Student Union', 'Welcome back event for new and returning members.', 0.00),
-    ('Technique Clinic', '2026-02-14 17:00', 'Planet Granite San Jose', 'Coaching on heel hooks, drop knees and flagging.', 6.00),
-    ('Mortar Rock Trip', '2026-03-07 09:00', 'Mortar Rock Park, Berkeley', 'Outdoor climbing trip in the Berkeley hills.', 9.99),
-    ('Club Bouldering Comp', '2026-04-11 12:00', 'Studio Climbing Gym', 'Friendly competition with divisions for every level.', 8.00),
-    ('End of Year Banquet', '2026-05-08 18:00', 'SJSU Student Union', 'Celebrate the year and announce next year''s officers.', 0.00),
-    ('Fall Welcome Climb', '2026-08-28 18:00', 'Studio Climbing Gym', 'First climb of the semester. Shoes provided.', 0.00),
-    ('Winter Break Send Off', '2027-01-15 17:00', 'Planet Granite San Jose', 'One last session before winter break ends.', 4.00);
+    ('Fall Kickoff Social', '2025-08-29 18:00', 'SJSU Student Union', 'Meet the officers and sign up for the club.', 0.00, 'images/placeholder-photo.svg'),
+    ('Intro to Bouldering', '2025-09-06 17:00', 'Studio Climbing Gym', 'Beginner lesson on footwork and falling safely.', 5.00, 'images/placeholder-photo.svg'),
+    ('Castle Rock Day Trip', '2025-09-20 08:00', 'Castle Rock State Park', 'Outdoor bouldering trip. Carpools leave from campus.', 9.99, 'images/placeholder-photo.svg'),
+    ('Belay Certification Night', '2025-10-04 18:30', 'Planet Granite San Jose', 'Learn to belay and pass the gym belay test.', 7.50, 'images/placeholder-photo.svg'),
+    ('Halloween Costume Climb', '2025-10-31 19:00', 'Studio Climbing Gym', 'Climb in costume. Prizes for the best one.', 0.00, 'images/placeholder-photo.svg'),
+    ('Route Setting Workshop', '2025-11-08 16:00', 'Studio Climbing Gym', 'Routesetters show how a climb is planned and set.', 5.00, 'images/placeholder-photo.svg'),
+    ('Friendsgiving Potluck', '2025-11-22 18:00', 'SJSU Student Union', 'Bring a dish and hang out after climbing.', 0.00, 'images/placeholder-photo.svg'),
+    ('Finals Destress Session', '2025-12-10 19:00', 'Studio Climbing Gym', 'Low-key climbing to take a break from studying.', 0.00, 'images/placeholder-photo.svg'),
+    ('Spring Kickoff Social', '2026-01-30 18:00', 'SJSU Student Union', 'Welcome back event for new and returning members.', 0.00, 'images/placeholder-photo.svg'),
+    ('Technique Clinic', '2026-02-14 17:00', 'Planet Granite San Jose', 'Coaching on heel hooks, drop knees and flagging.', 6.00, 'images/placeholder-photo.svg'),
+    ('Mortar Rock Trip', '2026-03-07 09:00', 'Mortar Rock Park, Berkeley', 'Outdoor climbing trip in the Berkeley hills.', 9.99, 'images/placeholder-photo.svg'),
+    ('Club Bouldering Comp', '2026-04-11 12:00', 'Studio Climbing Gym', 'Friendly competition with divisions for every level.', 8.00, 'images/placeholder-photo.svg'),
+    ('End of Year Banquet', '2026-05-08 18:00', 'SJSU Student Union', 'Celebrate the year and announce next year''s officers.', 0.00, 'images/placeholder-photo.svg'),
+    ('Fall Welcome Climb', '2026-08-28 18:00', 'Studio Climbing Gym', 'First climb of the semester. Shoes provided.', 0.00, 'images/placeholder-photo.svg'),
+    ('Winter Break Send Off', '2027-01-15 17:00', 'Planet Granite San Jose', 'One last session before winter break ends.', 4.00, 'images/placeholder-photo.svg');
 
-INSERT INTO Officers (member_id, position)
+INSERT INTO Officers (member_id, position, image_path)
 VALUES
-    ((SELECT member_id FROM Members WHERE email = 'goku.son@example.com'), 'President'),
-    ((SELECT member_id FROM Members WHERE email = 'usagi.tsukino@example.com'), 'Vice President'),
-    ((SELECT member_id FROM Members WHERE email = 'spike.spiegel@example.com'), 'Treasurer'),
-    ((SELECT member_id FROM Members WHERE email = 'edward.elric@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'tanjiro.kamado@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'gon.freecss@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'finn.mertens@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'naruto.uzumaki@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'izuku.midoriya@example.com'), 'Events Team'),
-    ((SELECT member_id FROM Members WHERE email = 'mabel.pines@example.com'), 'Marketing Team'),
-    ((SELECT member_id FROM Members WHERE email = 'anya.forger@example.com'), 'Marketing Team'),
-    ((SELECT member_id FROM Members WHERE email = 'steven.universe@example.com'), 'Marketing Team'),
-    ((SELECT member_id FROM Members WHERE email = 'spongebob.squarepants@example.com'), 'Marketing Team'),
-    ((SELECT member_id FROM Members WHERE email = 'bart.simpson@example.com'), 'Marketing Team'),
-    ((SELECT member_id FROM Members WHERE email = 'luffy.monkey@example.com'), 'Marketing Team');
+    ((SELECT member_id FROM Members WHERE email = 'goku.son@example.com'), 'President', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'usagi.tsukino@example.com'), 'Vice President', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'spike.spiegel@example.com'), 'Treasurer', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'edward.elric@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'tanjiro.kamado@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'gon.freecss@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'finn.mertens@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'naruto.uzumaki@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'izuku.midoriya@example.com'), 'Events Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'mabel.pines@example.com'), 'Marketing Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'anya.forger@example.com'), 'Marketing Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'steven.universe@example.com'), 'Marketing Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'spongebob.squarepants@example.com'), 'Marketing Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'bart.simpson@example.com'), 'Marketing Team', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'luffy.monkey@example.com'), 'Marketing Team', 'images/placeholder-photo.svg');
 
-INSERT INTO Routesetters (member_id, routesetting_name)
+INSERT INTO Routesetters (member_id, routesetting_name, image_path)
 VALUES
-    ((SELECT member_id FROM Members WHERE email = 'luffy.monkey@example.com'), 'Gum Gum Setter'),
-    ((SELECT member_id FROM Members WHERE email = 'naruto.uzumaki@example.com'), 'Shadow Clone Setter'),
-    ((SELECT member_id FROM Members WHERE email = 'goku.son@example.com'), 'Super Saiyan Sets'),
-    ((SELECT member_id FROM Members WHERE email = 'usagi.tsukino@example.com'), 'Moon Crux'),
-    ((SELECT member_id FROM Members WHERE email = 'spike.spiegel@example.com'), 'Bebop Boulders'),
-    ((SELECT member_id FROM Members WHERE email = 'edward.elric@example.com'), 'Equivalent Exchange'),
-    ((SELECT member_id FROM Members WHERE email = 'izuku.midoriya@example.com'), 'One For All Problems'),
-    ((SELECT member_id FROM Members WHERE email = 'tanjiro.kamado@example.com'), 'Hinokami Holds'),
-    ((SELECT member_id FROM Members WHERE email = 'bart.simpson@example.com'), 'El Barto'),
-    ((SELECT member_id FROM Members WHERE email = 'spongebob.squarepants@example.com'), 'Krusty Crimps'),
-    ((SELECT member_id FROM Members WHERE email = 'steven.universe@example.com'), 'Gem Problems'),
-    ((SELECT member_id FROM Members WHERE email = 'finn.mertens@example.com'), 'Algebraic Arete'),
-    ((SELECT member_id FROM Members WHERE email = 'mabel.pines@example.com'), 'Sweater Sends'),
-    ((SELECT member_id FROM Members WHERE email = 'gon.freecss@example.com'), 'Nen Lines'),
-    ((SELECT member_id FROM Members WHERE email = 'anya.forger@example.com'), 'Peanut Problems');
+    ((SELECT member_id FROM Members WHERE email = 'luffy.monkey@example.com'), 'Gum Gum Setter', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'naruto.uzumaki@example.com'), 'Shadow Clone Setter', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'goku.son@example.com'), 'Super Saiyan Sets', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'usagi.tsukino@example.com'), 'Moon Crux', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'spike.spiegel@example.com'), 'Bebop Boulders', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'edward.elric@example.com'), 'Equivalent Exchange', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'izuku.midoriya@example.com'), 'One For All Problems', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'tanjiro.kamado@example.com'), 'Hinokami Holds', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'bart.simpson@example.com'), 'El Barto', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'spongebob.squarepants@example.com'), 'Krusty Crimps', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'steven.universe@example.com'), 'Gem Problems', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'finn.mertens@example.com'), 'Algebraic Arete', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'mabel.pines@example.com'), 'Sweater Sends', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'gon.freecss@example.com'), 'Nen Lines', 'images/placeholder-photo.svg'),
+    ((SELECT member_id FROM Members WHERE email = 'anya.forger@example.com'), 'Peanut Problems', 'images/placeholder-photo.svg');
 
 -- Climbs with an end date in the past have been taken down; the rest are on the wall.
-INSERT INTO Climbs (name, grade, begin_date, end_date, x_position, y_position)
+INSERT INTO Climbs (name, grade, begin_date, end_date, x_position, y_position, color)
 VALUES
-    ('Pikachu', 'V1', '2026-11-02', '2027-02-01', 12.50, 28.00),
-    ('Bulbasaur', 'V0', '2026-11-02', '2027-02-01', 20.00, 55.00),
-    ('Squirtle', 'V2', '2026-11-02', '2027-02-01', 27.50, 70.00),
-    ('Jigglypuff', 'V3', '2026-11-09', '2027-02-08', 38.00, 22.00),
-    ('Snorlax', 'V5', '2026-11-09', '2027-02-08', 45.00, 62.00),
-    ('Gengar', 'V6', '2026-11-09', '2027-02-08', 55.00, 30.00),
-    ('Eevee', 'V2', '2026-11-16', '2027-02-15', 62.00, 50.00),
-    ('Psyduck', 'V1', '2026-11-16', '2027-02-15', 68.00, 72.00),
-    ('Mewtwo', 'V9', '2026-11-16', '2027-02-15', 75.00, 25.00),
-    ('Lucario', 'V7', '2026-11-23', '2027-02-22', 82.00, 45.00),
-    ('Gyarados', 'V8', '2026-11-23', '2027-02-22', 88.00, 65.00),
-    ('Machamp', 'V4', '2026-11-23', '2027-02-22', 35.00, 45.00),
-    ('Onix', 'V3', '2026-09-07', '2026-10-26', 15.00, 40.00),
-    ('Dragonite', 'V10', '2026-09-07', '2026-10-26', 50.00, 75.00),
-    ('Magikarp', 'V0', '2026-09-14', '2026-11-02', 70.00, 38.00);
+    ('Pikachu', 'V1', '2026-11-02', '2027-02-01', 12.50, 28.00, '#f2d230'),
+    ('Bulbasaur', 'V0', '2026-11-02', '2027-02-01', 20.00, 55.00, '#3cbe55'),
+    ('Squirtle', 'V2', '2026-11-02', '2027-02-01', 27.50, 70.00, '#3b6fe0'),
+    ('Jigglypuff', 'V3', '2026-11-09', '2027-02-08', 38.00, 22.00, '#e86ab0'),
+    ('Snorlax', 'V5', '2026-11-09', '2027-02-08', 45.00, 62.00, '#161616'),
+    ('Gengar', 'V6', '2026-11-09', '2027-02-08', 55.00, 30.00, '#7a3ec8'),
+    ('Eevee', 'V2', '2026-11-16', '2027-02-15', 62.00, 50.00, '#f7f7f7'),
+    ('Psyduck', 'V1', '2026-11-16', '2027-02-15', 68.00, 72.00, '#f2d230'),
+    ('Mewtwo', 'V9', '2026-11-16', '2027-02-15', 75.00, 25.00, '#7a3ec8'),
+    ('Lucario', 'V7', '2026-11-23', '2027-02-22', 82.00, 45.00, '#3b6fe0'),
+    ('Gyarados', 'V8', '2026-11-23', '2027-02-22', 88.00, 65.00, '#e23b3b'),
+    ('Machamp', 'V4', '2026-11-23', '2027-02-22', 35.00, 45.00, '#e23b3b'),
+    ('Onix', 'V3', '2026-09-07', '2026-10-26', 15.00, 40.00, '#161616'),
+    ('Dragonite', 'V10', '2026-09-07', '2026-10-26', 50.00, 75.00, '#f2d230'),
+    ('Magikarp', 'V0', '2026-09-14', '2026-11-02', 70.00, 38.00, '#e23b3b');
 
 INSERT INTO RoutesetterSetsClimb (routesetter_id, climb_id)
 VALUES
