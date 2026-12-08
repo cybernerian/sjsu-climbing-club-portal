@@ -21,21 +21,32 @@ cd sjsu-climbing-club-portal
 
 ### Install the Python Packages
 
+macOS / Linux:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-# Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Windows (PowerShell or Command Prompt):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ### Create the Database
 
-Run the two scripts in `db/`, in this order:
+Run the two scripts in `db/`, in this order. These commands work in Bash, Zsh, PowerShell, and Command Prompt:
 
 ```bash
-mysql -u root -p < db/create_schema.sql
-mysql -u root -p < db/initialize_data.sql
+mysql -u root -p -e "source db/create_schema.sql"
+mysql -u root -p -e "source db/initialize_data.sql"
 ```
+
+If your terminal says `mysql` is not recognized, add MySQL's `bin` folder to your PATH (on Windows it is usually `C:\Program Files\MySQL\MySQL Server 8.0\bin`), or use the MySQL Workbench option below.
 
 `create_schema.sql` creates the `climbing_club` database with all of its tables and constraints. `initialize_data.sql` fills every table with at least 15 sample records. You can also open and run both files in MySQL Workbench or DBeaver.
 
