@@ -1,4 +1,6 @@
-CREATE DATABASE IF NOT EXISTS climbing_club;
+-- Starts fresh: deletes any existing climbing_club database, then rebuilds it.
+DROP DATABASE IF EXISTS climbing_club;
+CREATE DATABASE climbing_club;
 USE climbing_club;
 
 CREATE TABLE IF NOT EXISTS Members (

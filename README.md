@@ -39,20 +39,22 @@ pip install -r requirements.txt
 
 ### Create the Database
 
-Run the two scripts in `db/`, in this order. These commands work in Bash, Zsh, PowerShell, and Command Prompt:
+MySQL must be installed and running on your computer. Run the two scripts in `db/`, in this order. These commands work in Bash, Zsh, PowerShell, and Command Prompt:
 
 ```bash
 mysql -u root -p -e "source db/create_schema.sql"
 mysql -u root -p -e "source db/initialize_data.sql"
 ```
 
-If your terminal says `mysql` is not recognized, add MySQL's `bin` folder to your PATH (on Windows it is usually `C:\Program Files\MySQL\MySQL Server 8.0\bin`), or use the MySQL Workbench option below.
+Each command asks for a password. Enter your MySQL root password, the one you chose when you installed MySQL. You will use this same password in the `.env` file in the next step.
 
-`create_schema.sql` creates the `climbing_club` database with all of its tables and constraints. `initialize_data.sql` fills every table with at least 15 sample records. You can also open and run both files in MySQL Workbench or DBeaver.
+`create_schema.sql` deletes any existing `climbing_club` database and creates a new one with all of its tables and constraints. `initialize_data.sql` fills every table with at least 15 sample records. To start over, run both commands again. You can also open and run both files in MySQL Workbench or DBeaver.
+
+If your terminal says `mysql` is not recognized, add MySQL's `bin` folder to your PATH (on Windows it is usually `C:\Program Files\MySQL\MySQL Server 8.0\bin`).
 
 ### Connect to the Database
 
-Create a file named `.env` in the project folder with your MySQL login:
+Create a file named `.env` in the project folder. Set `DB_PASSWORD` to the same MySQL root password you entered above:
 
 ```
 DB_HOST=localhost
